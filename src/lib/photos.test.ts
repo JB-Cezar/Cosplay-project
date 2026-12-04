@@ -3,6 +3,7 @@ import {
   effectiveCover,
   isValidPhotoPath,
   latestEventWithPhotos,
+  nextIndex,
   photosByEvent,
   photoUrl,
   sortRecentPhotos,
@@ -113,5 +114,19 @@ describe("validatePhotoBatch", () => {
   });
   it("recusa entrada que não é lista", () => {
     expect(validatePhotoBatch(null as never, EID)).not.toBeNull();
+  });
+});
+
+describe("nextIndex", () => {
+  it("avança e volta em círculo", () => {
+    expect(nextIndex(0, 1, 5)).toBe(1);
+    expect(nextIndex(4, 1, 5)).toBe(0);
+    expect(nextIndex(0, -1, 5)).toBe(4);
+    expect(nextIndex(2, -1, 5)).toBe(1);
+  });
+  it("lida com total 1 e total 0", () => {
+    expect(nextIndex(0, 1, 1)).toBe(0);
+    expect(nextIndex(0, -1, 1)).toBe(0);
+    expect(nextIndex(0, 1, 0)).toBe(0);
   });
 });

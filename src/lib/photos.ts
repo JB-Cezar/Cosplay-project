@@ -96,3 +96,9 @@ export function validatePhotoBatch(items: PhotoInput[], eventId: string): string
   }
   return null;
 }
+
+/** Índice vizinho, circular. */
+export function nextIndex(i: number, delta: number, total: number): number {
+  if (total <= 0) return 0;
+  return (((i + delta) % total) + total) % total;
+}
