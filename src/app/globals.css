@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/*
+ * Tema escuro roxo e azul — Desfiles Cosplay Cuiabá.
+ * Fundo roxo-noite, superfícies em roxo mais claro, destaque violeta e
+ * detalhe azul-céu. Pares de texto verificados para WCAG AA (ver relatório).
+ */
+@theme {
+  /* Superfícies */
+  --color-background: #140f24;
+  --color-surface: #221a3d;
+  --color-foreground: #f5f3ff; /* texto principal */
+  --color-muted: #b8b0d9; /* texto secundário */
+  --color-line: #3a2f63; /* bordas decorativas */
+  --color-line-strong: #7f72b5; /* bordas de campos (≥3:1) */
+
+  /* Destaque principal: violeta */
+  --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
+  --color-accent-soft: #2e2358;
+
+  /* Detalhe: azul-céu */
+  --color-detail: #38bdf8;
+  --color-detail-deep: #0369a1; /* azul para fundos com texto branco */
+
+  /* Bottons (texto/borda em lilás claro) */
+  --color-botton: #c4b5fd;
+  --color-botton-soft: #2b2150;
+
+  /* Medalhas */
+  --color-gold-soft: #3b2e0d;
+  --color-gold-ink: #fbbf24;
+  --color-silver-soft: #2b3048;
+  --color-bronze-soft: #3d2a25;
+
+  /* Estados */
+  --color-danger: #fca5a5;
+  --color-success: #86efac;
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  input,
+  textarea,
+  select {
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.2;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary {
+    &:focus-visible {
+      outline: 3px solid var(--color-detail);
+      outline-offset: 2px;
+    }
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-foreground);
+  }
+}
