@@ -2,23 +2,32 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { EventList } from '@/components/EventCard'
+import { HomeHero } from '@/components/HomeHero'
 import { RankingTable } from '@/components/RankingTable'
 import {
+  getAllEventPhotosCached,
   getAllEventsCached,
   getAllParticipationsCached,
   getAllPeopleCached,
 } from '@/lib/data/cached'
 import { isUpcoming, todayInCuiaba, yearOf } from '@/lib/dates'
+import { effectiveCover, latestEventWithPhotos, photosByEvent, photoUrl, sortRecentPhotos } from '@/lib/photos'
 import { rank } from '@/lib/ranking'
 
 async function HomeContent() {
   await connection() // "hoje" depende do momento da requisição
   const today = todayInCuiaba()
-  const [events, people, participations] = await Promise.all([
+  const [events, people, participations, allPhotos] = await Promise.all([
     getAllEventsCached(),
     getAllPeopleCached(),
     getAllParticipationsCached(),
+    getAllEventPhotosCached(),
   ])
+  const byEvent = photosByEvent(allPhotos)
+  const heroEvent = latestEventWithPhotos(events, byEvent, today)
+  const heroCover = heroEvent ? effectiveCover(heroEvent, byEvent) : null
+  const recent = sortRecentPhotos(allPhotos, events, today, 8)
+  const eventById = new Map(events.map(e => [e.id, e]))
   const upcoming = events.filter(e => isUpcoming(e, today)).slice(0, 3) // já em ordem asc
   const past = events.filter(e => !isUpcoming(e, today)).reverse().slice(0, 4)
   const year = yearOf(today)
@@ -26,9 +35,37 @@ async function HomeContent() {
 
   return (
     <>
+      <HomeHero event={heroEvent} cover={heroCover} />
+      {recent.length > 0 && (
+        <section className="mb-10" aria-labelledby="fotos-recentes">
+          <h2 id="fotos-recentes" className="mb-3 text-2xl font-bold text-foreground">Fotos recentes</h2>
+          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            {recent.map(p => {
+              const ev = eventById.get(p.event_id)
+              if (!ev) return null
+              return (
+                <li key={p.id} className="shrink-0">
+                  <Link href={`/eventos/${ev.slug}#fotos`} className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoUrl(p.thumb_path)}
+                      alt={`Foto do desfile ${ev.name}`}
+                      width={144}
+                      height={144}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-square h-36 w-36 rounded-xl border border-line object-cover"
+                    />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
       <section className="mb-10">
         <h2 className="mb-3 text-2xl font-bold text-foreground">Próximos eventos</h2>
-        <EventList events={upcoming} empty="Nenhum evento marcado ainda" showMapLink />
+        <EventList events={upcoming} empty="Nenhum evento marcado ainda" showMapLink photos={byEvent} />
         <p className="mt-3">
           <Link href="/eventos" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">Ver calendário →</Link>
         </p>
@@ -42,7 +79,7 @@ async function HomeContent() {
       </section>
       <section>
         <h2 className="mb-3 text-2xl font-bold text-foreground">Últimos desfiles</h2>
-        <EventList events={past} empty="Nenhum desfile realizado ainda" showBadge />
+        <EventList events={past} empty="Nenhum desfile realizado ainda" showBadge photos={byEvent} />
       </section>
     </>
   )
@@ -50,15 +87,7 @@ async function HomeContent() {
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-10 rounded-2xl border border-line bg-surface px-5 py-6 shadow-sm">
-        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-          Desfiles Cosplay Cuiabá <span aria-hidden="true">✨</span>
-        </h1>
-        <p className="mt-2 text-muted">
-          Calendário dos desfiles, placar do ano e a coleção de bottons de cada cosplayer.
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl">
       <Suspense fallback={<p className="text-muted">Carregando...</p>}>
         <HomeContent />
       </Suspense>
