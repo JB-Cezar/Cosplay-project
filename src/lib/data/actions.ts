@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { diffAttendance } from "@/lib/attendance";
 import { canRecordAttendance, todayInCuiaba } from "@/lib/dates";
+import { validatePhotoBatch, type PhotoInput } from "@/lib/photos";
 import { findSimilar, validateDisplayName } from "@/lib/names";
 import type { Person } from "@/lib/types";
 import { requireAdmin } from "@/lib/data/auth";
@@ -155,6 +156,12 @@ export async function deleteEvent(id: string): Promise<void> {
     .eq("id", id)
     .maybeSingle();
 
+  const { data: photoRows, error: photoReadError } = await supabase
+    .from("event_photos")
+    .select("path, thumb_path")
+    .eq("event_id", id);
+  if (photoReadError) console.error("deleteEvent: could not read photos", photoReadError);
+
   const { error } = await supabase.from("events").delete().eq("id", id);
   if (error) {
     console.error("deleteEvent failed", error);
@@ -166,6 +173,15 @@ export async function deleteEvent(id: string): Promise<void> {
       .from("badges")
       .remove([existing.badge_image]);
     if (removeError) console.error("deleteEvent: could not remove badge", removeError);
+  }
+
+  const photoPaths = (photoRows ?? []).flatMap((r: { path: string; thumb_path: string }) => [
+    r.path,
+    r.thumb_path,
+  ]);
+  if (photoPaths.length > 0) {
+    const { error: photoRemoveError } = await supabase.storage.from("photos").remove(photoPaths);
+    if (photoRemoveError) console.error("deleteEvent: could not remove photos", photoRemoveError);
   }
 
   refreshPublic();
@@ -309,6 +325,110 @@ export async function saveAttendance(
       return { error: FAIL };
     }
   }
+  refreshPublic();
+  return {};
+}
+
+// ---------- Fotos dos eventos (admin) ----------
+
+export async function addEventPhotos(
+  eventId: string,
+  photos: PhotoInput[],
+): Promise<{ error?: string; added?: number }> {
+  await requireAdmin();
+  const FAIL = "Não foi possível salvar as fotos. Tente novamente.";
+  if (typeof eventId !== "string" || !UUID.test(eventId)) return { error: "Evento não encontrado." };
+
+  const supabase = await createServerSupabase();
+  const { data: event, error: eventError } = await supabase
+    .from("events")
+    .select("id, starts_at")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (eventError) return { error: FAIL };
+  if (!event) return { error: "Evento não encontrado." };
+  if (!canRecordAttendance(event, todayInCuiaba())) {
+    return { error: "Só dá para enviar fotos de eventos de hoje ou que já aconteceram." };
+  }
+
+  const invalid = validatePhotoBatch(photos, eventId);
+  if (invalid) return { error: invalid };
+
+  const { error } = await supabase.from("event_photos").insert(
+    photos.map((p) => ({
+      event_id: eventId,
+      path: p.path,
+      thumb_path: p.thumbPath,
+      width: p.width,
+      height: p.height,
+    })),
+  );
+  if (error) {
+    console.error("addEventPhotos failed", error);
+    return { error: FAIL };
+  }
+  refreshPublic();
+  return { added: photos.length };
+}
+
+export async function setEventCover(
+  eventId: string,
+  photoId: string,
+): Promise<{ error?: string }> {
+  await requireAdmin();
+  const FAIL = "Não foi possível definir a capa. Tente novamente.";
+  if (typeof eventId !== "string" || !UUID.test(eventId)) return { error: "Evento não encontrado." };
+  if (typeof photoId !== "string" || !UUID.test(photoId)) return { error: "Foto não encontrada." };
+
+  const supabase = await createServerSupabase();
+  const { data: photo, error: photoError } = await supabase
+    .from("event_photos")
+    .select("id")
+    .eq("id", photoId)
+    .eq("event_id", eventId)
+    .maybeSingle();
+  if (photoError) return { error: FAIL };
+  if (!photo) return { error: "Foto não encontrada." };
+
+  const { data, error } = await supabase
+    .from("events")
+    .update({ cover_photo_id: photoId })
+    .eq("id", eventId)
+    .select("id");
+  if (error) {
+    console.error("setEventCover failed", error);
+    return { error: FAIL };
+  }
+  if (!data || data.length === 0) return { error: "Evento não encontrado." };
+  refreshPublic();
+  return {};
+}
+
+export async function deleteEventPhoto(photoId: string): Promise<{ error?: string }> {
+  await requireAdmin();
+  const FAIL = "Não foi possível excluir a foto. Tente novamente.";
+  if (typeof photoId !== "string" || !UUID.test(photoId)) return { error: "Foto não encontrada." };
+
+  const supabase = await createServerSupabase();
+  const { data: photo, error: readError } = await supabase
+    .from("event_photos")
+    .select("path, thumb_path")
+    .eq("id", photoId)
+    .maybeSingle();
+  if (readError) return { error: FAIL };
+  if (!photo) return { error: "Foto não encontrada." };
+
+  const { error } = await supabase.from("event_photos").delete().eq("id", photoId);
+  if (error) {
+    console.error("deleteEventPhoto failed", error);
+    return { error: FAIL };
+  }
+
+  const { error: removeError } = await supabase.storage
+    .from("photos")
+    .remove([photo.path, photo.thumb_path]);
+  if (removeError) console.error("deleteEventPhoto: could not remove files", removeError);
+
   refreshPublic();
   return {};
 }

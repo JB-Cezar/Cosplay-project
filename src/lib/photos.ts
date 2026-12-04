@@ -70,3 +70,29 @@ export function isValidPhotoPath(path: string, eventId: string): boolean {
   const prefix = `${eventId}/`;
   return path.startsWith(prefix) && FILE_RE.test(path.slice(prefix.length));
 }
+
+export type PhotoInput = { path: string; thumbPath: string; width: number; height: number };
+
+const MAX_BATCH = 30;
+const MAX_DIMENSION = 4000;
+
+/** Devolve a mensagem de erro (pt-BR) do primeiro problema do lote, ou null se estiver válido. */
+export function validatePhotoBatch(items: PhotoInput[], eventId: string): string | null {
+  if (!Array.isArray(items) || items.length === 0) return "Nenhuma foto para salvar.";
+  if (items.length > MAX_BATCH) return "Envie no máximo 30 fotos por vez.";
+  for (const it of items) {
+    if (!it || typeof it !== "object") return "Foto inválida.";
+    for (const d of [it.width, it.height]) {
+      if (!Number.isInteger(d) || d < 1 || d > MAX_DIMENSION) return "Dimensões de foto inválidas.";
+    }
+    if (
+      typeof it.path !== "string" ||
+      typeof it.thumbPath !== "string" ||
+      !isValidPhotoPath(it.path, eventId) ||
+      !isValidPhotoPath(it.thumbPath, eventId)
+    ) {
+      return "Caminho de foto inválido.";
+    }
+  }
+  return null;
+}

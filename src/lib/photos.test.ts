@@ -6,6 +6,7 @@ import {
   photosByEvent,
   photoUrl,
   sortRecentPhotos,
+  validatePhotoBatch,
 } from "./photos";
 
 const E = (id: string, starts_at: string, cover: string | null = null) => ({
@@ -78,5 +79,39 @@ describe("isValidPhotoPath", () => {
     expect(isValidPhotoPath(`e2/${id}.webp`, "e1")).toBe(false);
     expect(isValidPhotoPath(`e1/../e2/${id}.webp`, "e1")).toBe(false);
     expect(isValidPhotoPath(`e1/${id}.png`, "e1")).toBe(false);
+  });
+});
+
+describe("validatePhotoBatch", () => {
+  const EID = "11111111-1111-4111-8111-111111111111";
+  const U = "22222222-2222-4222-8222-222222222222";
+  const item = (over = {}) => ({
+    path: `${EID}/${U}.webp`,
+    thumbPath: `${EID}/${U}-thumb.webp`,
+    width: 1600,
+    height: 1200,
+    ...over,
+  });
+  it("aceita um lote válido", () => {
+    expect(validatePhotoBatch([item()], EID)).toBeNull();
+    expect(validatePhotoBatch(Array.from({ length: 30 }, () => item()), EID)).toBeNull();
+  });
+  it("recusa lote vazio", () => {
+    expect(validatePhotoBatch([], EID)).not.toBeNull();
+  });
+  it("recusa 31 itens", () => {
+    expect(validatePhotoBatch(Array.from({ length: 31 }, () => item()), EID)).not.toBeNull();
+  });
+  it("recusa dimensão 0, fracionária ou acima de 4000", () => {
+    expect(validatePhotoBatch([item({ width: 0 })], EID)).not.toBeNull();
+    expect(validatePhotoBatch([item({ height: 1.5 })], EID)).not.toBeNull();
+    expect(validatePhotoBatch([item({ height: 4001 })], EID)).not.toBeNull();
+  });
+  it("recusa caminho inválido", () => {
+    expect(validatePhotoBatch([item({ path: "../x.webp" })], EID)).not.toBeNull();
+    expect(validatePhotoBatch([item({ thumbPath: `${U}/${U}.webp` })], EID)).not.toBeNull();
+  });
+  it("recusa entrada que não é lista", () => {
+    expect(validatePhotoBatch(null as never, EID)).not.toBeNull();
   });
 });
