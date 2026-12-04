@@ -354,21 +354,28 @@ export async function addEventPhotos(
   const invalid = validatePhotoBatch(photos, eventId);
   if (invalid) return { error: invalid };
 
-  const { error } = await supabase.from("event_photos").insert(
-    photos.map((p) => ({
-      event_id: eventId,
-      path: p.path,
-      thumb_path: p.thumbPath,
-      width: p.width,
-      height: p.height,
-    })),
-  );
+  // Idempotente: se o cliente repetir o envio (resposta perdida na rede), os
+  // caminhos já gravados são ignorados pelo índice único em event_photos(path).
+  const { data, error } = await supabase
+    .from("event_photos")
+    .upsert(
+      photos.map((p) => ({
+        event_id: eventId,
+        path: p.path,
+        thumb_path: p.thumbPath,
+        width: p.width,
+        height: p.height,
+      })),
+      { onConflict: "path", ignoreDuplicates: true },
+    )
+    .select("id");
   if (error) {
     console.error("addEventPhotos failed", error);
     return { error: FAIL };
   }
   refreshPublic();
-  return { added: photos.length };
+  // Só as linhas realmente novas (as repetidas não voltam com ignoreDuplicates).
+  return { added: data?.length ?? 0 };
 }
 
 export async function setEventCover(

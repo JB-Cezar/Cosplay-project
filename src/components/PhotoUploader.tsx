@@ -6,9 +6,13 @@ import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { resizeForUpload } from "@/lib/imageResize";
 import { addEventPhotos } from "@/lib/data/actions";
 import type { PhotoInput } from "@/lib/photos";
+import { createBatcher, withRetry } from "@/lib/uploadQueue";
 
 const MAX_FILES = 30;
 const CONCURRENCY = 3;
+/** Registra no banco a cada 5 fotos enviadas, para não perder o lote inteiro se algo cair. */
+const BATCH_SIZE = 5;
+const UNCONFIRMED = "Não foi possível confirmar o envio de algumas fotos. Recarregue a página para conferir.";
 
 type Failure = { file: File; reason: string };
 type Uploaded = PhotoInput & { paths: string[]; file: File };
@@ -65,53 +69,66 @@ export function PhotoUploader({ eventId }: { eventId: string }) {
     setDone(0);
     setTotal(files.length);
 
-    const ok: Uploaded[] = [];
     const failed: Failure[] = [];
-    let next = 0;
-    let finished = 0;
-    async function worker() {
-      while (next < files.length) {
-        const file = files[next++];
-        try {
-          ok.push(await uploadOne(file));
-        } catch (e) {
-          failed.push({ file, reason: e instanceof Error ? e.message : "falha no envio" });
-        }
-        finished += 1;
-        setDone(finished);
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));
+    let saved = 0;
+    let unconfirmed = false;
+    let saveError: string | null = null;
 
-    if (ok.length > 0) {
+    async function register(batch: Uploaded[]) {
+      const photos = batch.map(({ path, thumbPath, width, height }) => ({ path, thumbPath, width, height }));
       let result: { error?: string; added?: number };
       try {
-        result = await addEventPhotos(
-          eventId,
-          ok.map(({ path, thumbPath, width, height }) => ({ path, thumbPath, width, height })),
-        );
+        // Falha de rede: repete (o servidor ignora caminhos já registrados).
+        result = await withRetry(() => addEventPhotos(eventId, photos));
       } catch {
-        result = { error: "Não foi possível salvar as fotos. Tente novamente." };
+        // Não sabemos se as linhas foram gravadas: mantém os arquivos.
+        unconfirmed = true;
+        return;
       }
       if (result.error) {
-        // Evita arquivos órfãos no Storage.
+        // O servidor respondeu com erro: nada foi gravado (um único comando), então
+        // remove os arquivos para não deixar órfãos no Storage.
         try {
-          await createBrowserSupabase().storage.from("photos").remove(ok.flatMap((u) => u.paths));
+          await createBrowserSupabase().storage.from("photos").remove(batch.flatMap((u) => u.paths));
         } catch {
           /* melhor esforço */
         }
-        setError(result.error);
-        setFailures([...failed, ...ok.map((u) => ({ file: u.file, reason: "falha no envio" }))]);
+        saveError = result.error;
+        failed.push(...batch.map((u) => ({ file: u.file, reason: "falha ao salvar" })));
       } else {
-        setMessage(`${ok.length} ${ok.length === 1 ? "foto adicionada" : "fotos adicionadas"}.`);
-        setFailures(failed);
-        router.refresh();
+        saved += batch.length;
       }
-    } else {
-      setFailures(failed);
     }
-    setBusy(false);
-    if (inputRef.current) inputRef.current.value = "";
+
+    try {
+      const batcher = createBatcher<Uploaded>(BATCH_SIZE, register);
+      let next = 0;
+      let finished = 0;
+      async function worker() {
+        while (next < files.length) {
+          const file = files[next++];
+          try {
+            batcher.push(await uploadOne(file));
+          } catch (e) {
+            failed.push({ file, reason: e instanceof Error ? e.message : "falha no envio" });
+          }
+          finished += 1;
+          setDone(finished);
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));
+      await batcher.drain();
+
+      if (saved > 0) {
+        setMessage(`${saved} ${saved === 1 ? "foto adicionada" : "fotos adicionadas"}.`);
+      }
+      setError(unconfirmed ? UNCONFIRMED : saveError);
+      setFailures(failed);
+      if (saved > 0 || unconfirmed) router.refresh();
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
   }
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {

@@ -64,6 +64,10 @@ O arquivo `.env.local` não vai para o Git.
    Depois rode também `supabase/migrations/0003_event_photos.sql`: ele cria a
    tabela `event_photos`, a coluna de capa e o bucket público `photos` das
    fotos dos eventos (pode ser executado mais de uma vez).
+   Por fim rode `supabase/migrations/0004_photos_hardening.sql`: ele impede que
+   a mesma foto seja registrada duas vezes. Projetos novos não precisam de
+   nenhum dos dois, porque o `0001` já inclui o `0003` e o `0004`; em bancos
+   antigos, rodar de novo não faz mal.
 3. **Autenticação** (Authentication → Sign In / Providers):
    - desative **Allow new users to sign up** — ninguém cria conta pelo site;
    - desative **Allow anonymous sign-ins**.
