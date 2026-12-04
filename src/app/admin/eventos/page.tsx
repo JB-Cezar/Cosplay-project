@@ -27,7 +27,7 @@ async function EventsList() {
             <span className="text-sm text-muted">
               {formatEventDate(e.starts_at)} · {e.venue_name}
             </span>
-            <span className="mt-1 text-sm font-semibold text-accent underline underline-offset-4">Editar</span>
+            <span className="mt-1 text-sm font-semibold text-detail underline underline-offset-4">Editar</span>
           </Link>
         </li>
       ))}
@@ -48,7 +48,7 @@ export default function AdminEventsPage() {
       <Suspense fallback={<p>Carregando…</p>}>
         <EventsList />
       </Suspense>
-      <Link href="/admin" className="mt-6 inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">
+      <Link href="/admin" className="mt-6 inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
         Voltar ao painel
       </Link>
     </>

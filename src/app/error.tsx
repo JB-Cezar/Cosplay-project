@@ -31,7 +31,7 @@ export default function Error({
       >
         Tentar de novo
       </button>
-      <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">
+      <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
         Voltar ao Início
       </Link>
     </div>

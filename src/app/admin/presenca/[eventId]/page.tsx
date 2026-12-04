@@ -52,7 +52,7 @@ export default function AttendanceEventPage({ params }: PageProps<"/admin/presen
       <Suspense fallback={<p>Carregando…</p>}>
         <Attendance params={params} />
       </Suspense>
-      <Link href="/admin/presenca" className="mt-6 inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">
+      <Link href="/admin/presenca" className="mt-6 inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
         Escolher outro evento
       </Link>
     </>

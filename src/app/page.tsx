@@ -30,14 +30,14 @@ async function HomeContent() {
         <h2 className="mb-3 text-2xl font-bold text-foreground">Próximos eventos</h2>
         <EventList events={upcoming} empty="Nenhum evento marcado ainda" showMapLink />
         <p className="mt-3">
-          <Link href="/eventos" className="inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">Ver calendário →</Link>
+          <Link href="/eventos" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">Ver calendário →</Link>
         </p>
       </section>
       <section className="mb-10">
         <h2 className="mb-3 text-2xl font-bold text-foreground">Placar {year}</h2>
         <RankingTable rows={top} empty="Ainda ninguém tem bottons neste ano" />
         <p className="mt-3">
-          <Link href="/placar" className="inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">Ver placar completo →</Link>
+          <Link href="/placar" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">Ver placar completo →</Link>
         </p>
       </section>
       <section>

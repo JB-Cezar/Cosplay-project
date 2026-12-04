@@ -29,7 +29,7 @@ async function Attendees({ eventId, startsAt }: { eventId: string; startsAt: str
         <ul className="flex flex-col">
           {attendees.map(p => (
             <li key={p.id}>
-              <Link href={`/pessoas/${p.slug}`} className="inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">
+              <Link href={`/pessoas/${p.slug}`} className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
                 {p.display_name}
               </Link>
             </li>

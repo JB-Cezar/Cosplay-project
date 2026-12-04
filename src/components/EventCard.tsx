@@ -22,7 +22,7 @@ export function EventCard({
         {showBadge && <BadgeImage path={event.badge_image} alt={event.name} />}
         <span className="min-w-0">
           <span className="block font-bold break-words text-foreground">{event.name}</span>
-          <span className="block text-sm font-semibold text-accent">
+          <span className="block text-sm font-semibold text-detail">
             {formatEventDate(event.starts_at)}
             {event.start_time ? ` · ${event.start_time.slice(0, 5)}` : ''}
           </span>

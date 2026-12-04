@@ -46,7 +46,7 @@ export default function AdminAttendancePage() {
       <Suspense fallback={<p>Carregando…</p>}>
         <Events />
       </Suspense>
-      <Link href="/admin" className="mt-6 inline-flex min-h-11 items-center font-semibold text-accent underline-offset-4 hover:underline">
+      <Link href="/admin" className="mt-6 inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
         Voltar ao painel
       </Link>
     </>
