@@ -4,8 +4,8 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { saveEvent } from "@/lib/data/actions";
 import { BADGE_MAX_SIDE, fitWithin } from "@/lib/image";
 import type { EventRow } from "@/lib/types";
+import a from "@/components/admin/admin.module.scss";
 
-const field = "min-h-12 rounded-xl border bg-surface px-3 py-3 font-normal";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const QUALITY = 0.85;
 const SERVER_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -134,47 +134,47 @@ export function EventForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className={a.pilha}>
       {event && <input type="hidden" name="id" value={event.id} />}
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Nome *
-        <input {...bind("name")} required className={field} />
+        <input {...bind("name")} required className={a.campo} />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Data *
-        <input {...bind("starts_at")} type="date" required className={field} />
+        <input {...bind("starts_at")} type="date" required className={a.campo} />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Horário
-        <input {...bind("start_time")} type="time" className={field} />
+        <input {...bind("start_time")} type="time" className={a.campo} />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Local *
-        <input {...bind("venue_name")} required className={field} />
+        <input {...bind("venue_name")} required className={a.campo} />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Endereço *
-        <input {...bind("address")} required className={field} />
+        <input {...bind("address")} required className={a.campo} />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Link do mapa
         <input
           {...bind("map_url")}
           type="url"
           inputMode="url"
           placeholder="https://"
-          className={field}
+          className={a.campo}
         />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Descrição
-        <textarea {...bind("description")} rows={4} className={field} />
+        <textarea {...bind("description")} rows={4} className={a.campo} />
       </label>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="badge" className="font-semibold">Botton (imagem)</label>
+      <div className={a.pilhaPequena}>
+        <label htmlFor="badge" className={a.forte}>Botton (imagem)</label>
         {badgeSrc && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={badgeSrc} alt="Botton atual" className="h-24 w-24 rounded-full border-2 border-line-strong object-contain shadow-[0_2px_6px_rgb(0_0_0/0.5)] ring-1 ring-botton/30" />
+          <img src={badgeSrc} alt="Botton atual" className={a.bottonAtual} />
         )}
         <input
           id="badge"
@@ -182,23 +182,23 @@ export function EventForm({
           type="file"
           accept="image/*"
           onChange={() => setLocalError(null)}
-          className="min-h-12 rounded-xl border border-dashed bg-surface p-2 font-normal file:mr-3 file:min-h-10 file:rounded-full file:border-0 file:bg-botton-soft file:px-4 file:font-semibold file:text-botton"
+          className={a.arquivo}
         />
-        <p className="text-sm font-normal text-muted">
+        <p className={a.suave}>
           {badgeSrc
             ? "Escolha outra imagem para substituir a atual. Fotos grandes são reduzidas automaticamente."
             : "Pode usar foto do celular: ela é reduzida automaticamente."}
         </p>
       </div>
       {error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className={a.erro}>
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={busy}
-        className="min-h-12 rounded-full bg-accent px-5 py-3 font-bold text-white shadow-sm hover:bg-accent-hover disabled:opacity-60"
+        className={a.botaoRoxo}
       >
         {preparing ? "Preparando imagem…" : pending ? "Salvando…" : "Salvar"}
       </button>

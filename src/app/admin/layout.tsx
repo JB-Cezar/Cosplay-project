@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import a from "@/components/admin/admin.module.scss";
 
 export const metadata: Metadata = {
   title: "Admin – Desfiles Cosplay Cuiabá",
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="mx-auto w-full max-w-md">{children}</div>;
+  return <div className={a.admin}>{children}</div>;
 }

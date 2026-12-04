@@ -6,6 +6,7 @@ import { photoUrl } from "@/lib/photos";
 import { deleteEventPhoto, setEventCover } from "@/lib/data/actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import type { EventPhoto } from "@/lib/types";
+import a from "@/components/admin/admin.module.scss";
 
 export function AdminPhotoGrid({
   eventId,
@@ -35,21 +36,21 @@ export function AdminPhotoGrid({
     });
   }
 
-  if (photos.length === 0) return <p className="text-muted">Nenhuma foto ainda.</p>;
+  if (photos.length === 0) return <p className={a.suave}>Nenhuma foto ainda.</p>;
 
   return (
     <div>
       {error && (
-        <p role="alert" className="mb-3 font-semibold text-danger">
+        <p role="alert" className={a.erro}>
           {error}
         </p>
       )}
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className={a.gradeFotos}>
         {photos.map((p) => {
           const isCover = p.id === coverId;
           return (
-            <li key={p.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2">
-              <div className="relative">
+            <li key={p.id} className={a.cartao}>
+              <div className={a.relativo}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photoUrl(p.thumb_path)}
@@ -58,10 +59,10 @@ export function AdminPhotoGrid({
                   height={p.height}
                   loading="lazy"
                   decoding="async"
-                  className="aspect-square w-full rounded-xl object-cover"
+                  className={a.fotoAdmin}
                 />
                 {isCover && (
-                  <span className="absolute left-2 top-2 rounded-full bg-detail-deep px-3 py-1 text-sm font-bold text-white">
+                  <span className={a.seloCapa}>
                     Capa
                   </span>
                 )}
@@ -71,7 +72,7 @@ export function AdminPhotoGrid({
                   type="button"
                   disabled={pending}
                   onClick={() => act(() => setEventCover(eventId, p.id))}
-                  className="min-h-11 rounded-full border-2 border-detail px-3 text-sm font-semibold text-detail disabled:opacity-60"
+                  className={a.botaoContorno}
                 >
                   Usar como capa
                 </button>
@@ -80,10 +81,10 @@ export function AdminPhotoGrid({
                 action={() => act(() => deleteEventPhoto(p.id))}
               >
                 {/* Evita um segundo toque enquanto a ação anterior ainda está rodando. */}
-                <fieldset disabled={pending} className="contents">
+                <fieldset disabled={pending} className={a.contents}>
                   <ConfirmButton
                     message="Apagar esta foto do site? Ela sai do site em alguns minutos."
-                    className="min-h-11 w-full rounded-full border-2 border-danger bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-60"
+                    className={a.larguraTotal}
                   >
                     Apagar
                   </ConfirmButton>

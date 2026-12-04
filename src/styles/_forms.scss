@@ -1,0 +1,44 @@
+// Mixins de formulário (admin). Mude aqui para alterar todos os campos de uma vez.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+@mixin campo {
+  width: 100%;
+  min-height: $alvo-toque;
+  padding: $esp-2 $esp-3;
+  border: 2px solid $cor-borda-campo;
+  border-radius: $raio;
+  background: $cor-superficie;
+  color: $cor-texto;
+  font: inherit;
+  font-weight: 400;
+
+  &::placeholder {
+    color: $cor-texto-suave;
+  }
+
+  &:focus {
+    border-color: $cor-ciano;
+  }
+
+  @include foco-visivel(2px);
+}
+
+@mixin rotulo {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-1;
+  font-weight: 800;
+}
+
+@mixin mensagem-erro {
+  margin: 0;
+  color: $cor-erro;
+  font-weight: 700;
+}
+
+@mixin mensagem-sucesso {
+  margin: 0;
+  color: $cor-sucesso;
+  font-weight: 700;
+}

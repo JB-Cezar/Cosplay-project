@@ -8,6 +8,7 @@ import { effectiveCover, photosByEvent } from "@/lib/photos";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { AdminPhotoGrid } from "@/components/AdminPhotoGrid";
 import type { EventPhoto, EventRow } from "@/lib/types";
+import a from "@/components/admin/admin.module.scss";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,22 +26,22 @@ async function EventPhotos({ params }: Pick<PageProps<"/admin/eventos/[id]/fotos
     .eq("event_id", id)
     .order("created_at", { ascending: true })
     .order("id", { ascending: true });
-  if (error) return <p role="alert" className="text-danger">Não foi possível carregar as fotos.</p>;
+  if (error) return <p role="alert" className={a.erro}>Não foi possível carregar as fotos.</p>;
   const photos = (rows ?? []) as EventPhoto[];
   const byEvent = photosByEvent(photos);
   const cover = effectiveCover(event, byEvent);
   const canUpload = canRecordAttendance(event, todayInCuiaba());
   return (
     <>
-      <p className="mb-1 text-lg font-bold break-words">{event.name}</p>
-      <p className="mb-6 text-muted">
+      <p className={a.forte}>{event.name}</p>
+      <p className={a.suave}>
         {photos.length} {photos.length === 1 ? "foto" : "fotos"}
       </p>
-      <div className="mb-6">
+      <div className={a.espacoAbaixo}>
         {canUpload ? (
           <PhotoUploader eventId={event.id} />
         ) : (
-          <p className="rounded-2xl border border-line bg-surface p-4">
+          <p className={a.cartao}>
             Fotos só podem ser enviadas a partir do dia do evento.
           </p>
         )}
@@ -48,7 +49,7 @@ async function EventPhotos({ params }: Pick<PageProps<"/admin/eventos/[id]/fotos
       <AdminPhotoGrid eventId={event.id} eventName={event.name} photos={photos} coverId={cover?.id ?? null} />
       <Link
         href={`/admin/eventos/${event.id}`}
-        className="mt-6 inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline"
+        className={a.voltar}
       >
         Voltar ao evento
       </Link>
@@ -59,7 +60,7 @@ async function EventPhotos({ params }: Pick<PageProps<"/admin/eventos/[id]/fotos
 export default function EventPhotosPage({ params }: PageProps<"/admin/eventos/[id]/fotos">) {
   return (
     <>
-      <h1 className="mb-2 text-3xl font-bold text-foreground">Fotos do evento</h1>
+      <h1 className={a.titulo}>Fotos do evento</h1>
       <Suspense fallback={<p>Carregando…</p>}>
         <EventPhotos params={params} />
       </Suspense>

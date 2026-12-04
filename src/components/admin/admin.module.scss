@@ -1,0 +1,359 @@
+// Estilos da área das organizadoras (todas as telas de /admin).
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+@use '../../styles/forms' as *;
+
+.admin {
+  width: 100%;
+  max-width: $largura-admin;
+  margin: 0 auto;
+}
+
+.titulo {
+  margin: 0 0 $esp-5;
+  color: $cor-claro;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.srOnly {
+  @include so-leitor-de-tela;
+}
+
+// textos
+.suave {
+  margin: 0 0 $esp-3;
+  color: $cor-texto-suave;
+}
+
+.forte {
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.erro {
+  @include mensagem-erro;
+}
+
+.sucesso {
+  @include mensagem-sucesso;
+}
+
+// campos
+.campo {
+  @include campo;
+}
+
+.campoFlex {
+  @include campo;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.rotulo {
+  @include rotulo;
+}
+
+.arquivo {
+  @include campo;
+  border-style: dashed;
+  padding: $esp-2;
+
+  // botão "Escolher arquivo": só estilos simples (pseudo-elemento não aceita :disabled)
+  &::file-selector-button {
+    margin-right: $esp-3;
+    min-height: 2.5rem;
+    padding: $esp-1 $esp-3;
+    border: 2px solid $cor-rosa;
+    border-radius: $raio;
+    background: $cor-superficie-2;
+    color: $cor-rosa;
+    font-family: $fonte-display;
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 $cor-rosa;
+    cursor: pointer;
+  }
+}
+
+.bottonAtual {
+  width: 6rem;
+  height: 6rem;
+  border: 2px solid $cor-borda-campo;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+// arranjos
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-4;
+}
+
+.pilhaPequena {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-2;
+}
+
+.linha {
+  display: flex;
+  gap: $esp-2;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.larguraTotal {
+  width: 100%;
+}
+
+.espacoAbaixo {
+  margin-bottom: $esp-5;
+}
+
+.espacoAcima {
+  margin-top: $esp-7;
+}
+
+// botões
+.botaoRoxo {
+  @include botao-carimbo($cor-roxo, $cor-claro, $cor-ciano);
+}
+
+.botaoContorno {
+  @include botao-carimbo(transparent, $cor-ciano, $cor-roxo);
+  border-color: $cor-ciano;
+}
+
+.botaoNovo {
+  @include botao-carimbo($cor-superficie-2, $cor-rosa, $cor-rosa);
+  justify-content: flex-start;
+  border: 2px dashed $cor-rosa;
+  text-align: left;
+  text-transform: none;
+  font-family: $fonte-texto;
+  font-weight: 800;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  margin-top: $esp-6;
+  color: $cor-ciano;
+  font-weight: 700;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include foco-visivel;
+}
+
+.linkTexto {
+  display: inline-flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  color: $cor-ciano;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  @include foco-visivel;
+}
+
+// cartões
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-2;
+  padding: $esp-4;
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+  color: $cor-texto;
+}
+
+.cartaoLink {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-1;
+  min-height: $alvo-toque;
+  color: $cor-texto;
+  text-decoration: none;
+
+  &:hover {
+    color: $cor-ciano;
+    border-color: $cor-ciano;
+  }
+
+  @include foco-visivel(3px);
+}
+
+.atalho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5rem;
+  padding: $esp-4;
+  border: 2px solid $cor-borda;
+  border-left: 6px solid $cor-rosa;
+  border-radius: $raio;
+  background: $cor-superficie;
+  color: $cor-claro;
+  font-family: $fonte-display;
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $cor-ciano;
+    border-left-color: $cor-rosa;
+  }
+
+  @include foco-visivel(3px);
+}
+
+// avisos
+.aviso {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-3;
+  margin: 0 0 $esp-5;
+  padding: $esp-4;
+  border: 2px solid $cor-ouro;
+  border-radius: $raio;
+  background: $cor-superficie;
+  font-weight: 600;
+
+  p {
+    margin: 0;
+  }
+}
+
+.caixaErro {
+  padding: $esp-4;
+  border: 2px solid $cor-erro;
+  border-radius: $raio;
+}
+
+.listaErros {
+  margin: $esp-2 0 $esp-3;
+  padding-left: $esp-5;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.caixaNova {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-3;
+  padding: $esp-3;
+  border: 2px dashed $cor-rosa;
+  border-radius: $raio;
+  background: $cor-superficie-2;
+}
+
+// presença
+.marcar {
+  display: flex;
+  align-items: center;
+  gap: $esp-3;
+  min-height: $alvo-toque;
+  padding: $esp-2 $esp-3;
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+  cursor: pointer;
+
+  &:has(:checked) {
+    border-color: $cor-ciano;
+    background: $cor-superficie-2;
+    font-weight: 800;
+  }
+}
+
+.caixa {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: $cor-roxo;
+
+  @include foco-visivel(2px);
+}
+
+.barraFixa {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $esp-2;
+  margin: 0 (-$esp-4);
+  padding: $esp-3 $esp-4;
+  border-top: 2px solid $cor-ciano;
+  background: $cor-fundo;
+}
+
+// fotos
+.upload {
+  width: 100%;
+
+  // o input fica escondido; o foco aparece no rótulo
+  &:focus-within {
+    outline: 3px solid $cor-ciano;
+    outline-offset: 3px;
+  }
+}
+
+.ocupado {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.gradeFotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $esp-3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.relativo {
+  position: relative;
+}
+
+.fotoAdmin {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: $raio;
+}
+
+.seloCapa {
+  position: absolute;
+  top: $esp-2;
+  left: $esp-2;
+  padding: $esp-1 $esp-2;
+  background: $cor-rosa;
+  color: $cor-fundo;
+  font-family: $fonte-display;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.contents {
+  display: contents;
+}

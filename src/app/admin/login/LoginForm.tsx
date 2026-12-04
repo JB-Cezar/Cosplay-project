@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signIn, type LoginState } from "@/lib/data/actions";
+import a from "@/components/admin/admin.module.scss";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(
@@ -9,36 +10,36 @@ export function LoginForm() {
     {},
   );
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 font-semibold">
+    <form action={action} className={a.pilha}>
+      <label className={a.rotulo}>
         E-mail
         <input
           name="email"
           type="email"
           autoComplete="email"
           required
-          className="min-h-12 rounded-xl border bg-surface px-3 py-3"
+          className={a.campo}
         />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className={a.rotulo}>
         Senha
         <input
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="min-h-12 rounded-xl border bg-surface px-3 py-3"
+          className={a.campo}
         />
       </label>
       {state.error && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className={a.erro}>
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 rounded-full bg-accent px-5 py-3 font-bold text-white shadow-sm hover:bg-accent-hover disabled:opacity-60"
+        className={a.botaoRoxo}
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>
