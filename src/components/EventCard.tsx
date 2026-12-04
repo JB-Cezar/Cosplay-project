@@ -25,7 +25,7 @@ export function EventCard({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={photoUrl(cover.thumb_path)}
-                alt={`Foto do desfile ${event.name}`}
+                alt=""
                 width={cover.width}
                 height={cover.height}
                 loading="lazy"

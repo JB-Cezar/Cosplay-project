@@ -139,6 +139,8 @@ export function PhotoUploader({ eventId }: { eventId: string }) {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
     if (files.length > MAX_FILES) {
+      setMessage(null);
+      setFailures([]);
       setError(`Escolha até ${MAX_FILES} fotos por vez.`);
       e.target.value = "";
       return;

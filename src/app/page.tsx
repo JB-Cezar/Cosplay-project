@@ -39,13 +39,13 @@ async function HomeContent() {
       {recent.length > 0 && (
         <section className="mb-10" aria-labelledby="fotos-recentes">
           <h2 id="fotos-recentes" className="mb-3 text-2xl font-bold text-foreground">Fotos recentes</h2>
-          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pt-2 pb-2 sm:mx-0 sm:px-0">
             {recent.map(p => {
               const ev = eventById.get(p.event_id)
               if (!ev) return null
               return (
                 <li key={p.id} className="shrink-0">
-                  <Link href={`/eventos/${ev.slug}#fotos`} className="block">
+                  <Link href={`/eventos/${ev.slug}#fotos`} className="block rounded-xl focus-visible:outline-offset-[-3px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photoUrl(p.thumb_path)}

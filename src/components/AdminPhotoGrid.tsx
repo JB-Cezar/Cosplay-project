@@ -79,12 +79,15 @@ export function AdminPhotoGrid({
               <form
                 action={() => act(() => deleteEventPhoto(p.id))}
               >
-                <ConfirmButton
-                  message="Apagar esta foto do site? Ela sai do site em alguns minutos."
-                  className="min-h-11 w-full rounded-full border-2 border-danger bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger/5"
-                >
-                  Apagar
-                </ConfirmButton>
+                {/* Evita um segundo toque enquanto a ação anterior ainda está rodando. */}
+                <fieldset disabled={pending} className="contents">
+                  <ConfirmButton
+                    message="Apagar esta foto do site? Ela sai do site em alguns minutos."
+                    className="min-h-11 w-full rounded-full border-2 border-danger bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-60"
+                  >
+                    Apagar
+                  </ConfirmButton>
+                </fieldset>
               </form>
             </li>
           );
