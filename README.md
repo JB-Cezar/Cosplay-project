@@ -19,7 +19,7 @@ restrita para cadastrar eventos, pessoas e registrar presenças.
 ## Stack
 
 - [Next.js](https://nextjs.org) 16 (App Router) + React 19 + TypeScript
-- [Tailwind CSS](https://tailwindcss.com) v4 — tema definido em `src/app/globals.css` (`@theme`)
+- [Sass (SCSS)](https://sass-lang.com) com CSS Modules — cores em `src/styles/_tokens.scss` (veja "Como mudar o visual")
 - [Supabase](https://supabase.com): Postgres com RLS, Auth (login das organizadoras) e Storage (imagens dos bottons)
 - [Vitest](https://vitest.dev) para os testes da lógica (`src/lib/**/*.test.ts`)
 - Hospedagem na [Vercel](https://vercel.com)
@@ -101,8 +101,43 @@ Depois do deploy, confira pelo celular: as páginas públicas abrem, o login em
 ## Estrutura
 
 ```
-src/app/          páginas (App Router) e tema global (globals.css)
+src/app/          páginas (App Router), cada uma com seu .module.scss
+src/styles/       cores, medidas e estilos globais (_tokens.scss, _mixins.scss, globals.scss)
 src/components/   componentes visuais (calendário, placar, formulários…)
 src/lib/          lógica pura testada (datas, placar, slugs, nomes) e acesso a dados
 supabase/         migração SQL e scripts de dados de demonstração
 ```
+
+## Como mudar o visual
+
+O visual é escrito em **SCSS**. Cada parte do site tem seu próprio arquivo de estilo, ao lado do componente:
+`EventCard.tsx` → `EventCard.module.scss`, `SiteFooter.tsx` → `SiteFooter.module.scss`, e assim por diante.
+
+**Cores, fontes e medidas ficam num lugar só:** `src/styles/_tokens.scss`.
+
+| O quê | Onde |
+|---|---|
+| Paleta (fundo, roxo, ciano, rosa, claro) | `src/styles/_tokens.scss` (`$cor-…`) |
+| Espaçamentos, larguras, altura do cabeçalho | `src/styles/_tokens.scss` (`$esp-…`, `$largura-…`) |
+| Botão "carimbo", foco, títulos com linhas | `src/styles/_mixins.scss` |
+| Campos de formulário do admin | `src/styles/_forms.scss` |
+| Estilos gerais (corpo da página, links) | `src/styles/globals.scss` |
+| Telas de admin | `src/components/admin/admin.module.scss` |
+
+**Para trocar uma cor:** mude o valor em `_tokens.scss` (por exemplo `$cor-rosa: #FF3DAE;`) e salve.
+O site inteiro muda junto. Não escreva cores (`#…`) em outros arquivos: um teste reclama se alguém fizer isso.
+
+**Regras do visual**
+
+- O **roxo** é só para **fundo** (botões, faixa do topo, dias com evento). Ele não tem contraste para ser texto no fundo escuro.
+- Texto vai em claro, ciano, rosa ou no cinza suave. Os pares de cor permitidos ficam em `$pares-contraste`, em `_tokens.scss`.
+- Todo alvo de toque tem pelo menos 44 px.
+
+**Depois de mexer, rode:**
+
+```bash
+npm test
+```
+
+Os testes conferem o contraste das cores (`src/styles/contrast.test.ts`), que não há cor fora de `_tokens.scss`
+(`no-hex.test.ts`) e que nenhuma classe do Tailwind voltou (`no-tailwind.test.ts`).

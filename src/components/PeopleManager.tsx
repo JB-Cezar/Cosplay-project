@@ -146,7 +146,7 @@ function NewPerson() {
       {message && (
         <p
           role={message.kind === "error" ? "alert" : "status"}
-          className={message.kind === "error" ? "font-semibold text-danger" : "font-semibold text-success"}
+          className={message.kind === "error" ? a.erro : a.sucesso}
         >
           {message.text}
         </p>

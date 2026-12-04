@@ -60,6 +60,24 @@ img {
   height: auto;
 }
 
+// campos e botões usam a fonte do site (o navegador usaria a dele)
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: $cor-roxo;
+  color: $cor-claro;
+}
+
 :focus-visible {
   outline: 3px solid $cor-ciano;
   outline-offset: 2px;

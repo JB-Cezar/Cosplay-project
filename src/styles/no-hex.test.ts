@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 const SRC = path.resolve(__dirname, '..')
 const ALLOWED = new Set([
   path.join(SRC, 'styles', '_tokens.scss'),
-  path.join(SRC, 'app', 'globals.css'), // sai na Task 7
 ])
 
 function walk(dir: string, out: string[] = []): string[] {

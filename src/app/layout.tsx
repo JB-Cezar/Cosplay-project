@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Nunito, Russo_One } from "next/font/google";
-import "./globals.css";
 import "@/styles/globals.scss";
 import { TopStrip } from "@/components/site/TopStrip";
 import { SiteHeader } from "@/components/site/SiteHeader";

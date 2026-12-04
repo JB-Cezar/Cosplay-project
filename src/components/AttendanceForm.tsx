@@ -170,7 +170,7 @@ export function AttendanceForm({
 
       <div className={a.barraFixa}>
         {message && (
-          <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "font-semibold text-danger" : "font-semibold text-success"}>
+          <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? a.erro : a.sucesso}>
             {message.text}
           </p>
         )}
