@@ -9,6 +9,7 @@ export interface EventRow {
   map_url: string | null
   description: string | null
   badge_image: string | null
+  cover_photo_id: string | null
 }
 
 export interface Person {
@@ -20,4 +21,14 @@ export interface Person {
 export interface Participation {
   event_id: string
   person_id: string
+}
+
+export interface EventPhoto {
+  id: string
+  event_id: string
+  path: string
+  thumb_path: string
+  width: number
+  height: number
+  created_at: string
 }

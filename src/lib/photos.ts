@@ -1,0 +1,72 @@
+import type { EventPhoto, EventRow } from "@/lib/types";
+
+export function photoUrl(path: string): string {
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/photos/${path}`;
+}
+
+/** Agrupa por evento; cada lista fica da foto mais antiga para a mais nova (desempate por id). */
+export function photosByEvent(photos: EventPhoto[]): Map<string, EventPhoto[]> {
+  const map = new Map<string, EventPhoto[]>();
+  const sorted = [...photos].sort(
+    (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
+  );
+  for (const p of sorted) {
+    const list = map.get(p.event_id);
+    if (list) list.push(p);
+    else map.set(p.event_id, [p]);
+  }
+  return map;
+}
+
+/** Capa escolhida, senão a foto mais antiga, senão null. */
+export function effectiveCover(
+  event: Pick<EventRow, "id" | "cover_photo_id">,
+  byEvent: Map<string, EventPhoto[]>,
+): EventPhoto | null {
+  const list = byEvent.get(event.id) ?? [];
+  if (event.cover_photo_id) {
+    const chosen = list.find((p) => p.id === event.cover_photo_id);
+    if (chosen) return chosen;
+  }
+  return list[0] ?? null;
+}
+
+/** Fotos de eventos já ocorridos (starts_at <= today), por data do evento desc e depois created_at desc. */
+export function sortRecentPhotos(
+  photos: EventPhoto[],
+  events: Pick<EventRow, "id" | "starts_at">[],
+  today: string,
+  limit: number,
+): EventPhoto[] {
+  const dates = new Map(events.filter((e) => e.starts_at <= today).map((e) => [e.id, e.starts_at]));
+  return photos
+    .filter((p) => dates.has(p.event_id))
+    .sort(
+      (a, b) =>
+        dates.get(b.event_id)!.localeCompare(dates.get(a.event_id)!) ||
+        b.created_at.localeCompare(a.created_at),
+    )
+    .slice(0, limit);
+}
+
+/** Evento mais recente (já ocorrido) que tem fotos. */
+export function latestEventWithPhotos(
+  events: EventRow[],
+  byEvent: Map<string, EventPhoto[]>,
+  today: string,
+): EventRow | null {
+  let best: EventRow | null = null;
+  for (const e of events) {
+    if (e.starts_at > today || !byEvent.get(e.id)?.length) continue;
+    if (!best || e.starts_at > best.starts_at) best = e;
+  }
+  return best;
+}
+
+const FILE_RE = /^[0-9a-f-]{36}(-thumb)?\.(webp|jpg)$/;
+
+/** Verdadeiro só para `{eventId}/{uuid}(-thumb)?.(webp|jpg)`. */
+export function isValidPhotoPath(path: string, eventId: string): boolean {
+  const prefix = `${eventId}/`;
+  return path.startsWith(prefix) && FILE_RE.test(path.slice(prefix.length));
+}

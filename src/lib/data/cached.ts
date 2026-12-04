@@ -4,6 +4,7 @@
 // invalida com revalidateTag('public-data', 'max') (ou updateTag em Server Actions).
 import { cacheLife, cacheTag } from 'next/cache'
 import {
+  getAllEventPhotos,
   getAllEvents,
   getAllParticipations,
   getAllPeople,
@@ -39,4 +40,10 @@ export async function getAllParticipationsCached() {
   cacheLife('minutes')
   cacheTag('public-data')
   return getAllParticipations()
+}
+
+export async function getAllEventPhotosCached() {
+  cacheLife('minutes')
+  cacheTag('public-data')
+  return getAllEventPhotos()
 }

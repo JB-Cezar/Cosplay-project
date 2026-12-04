@@ -1,8 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { EventRow, Participation, Person } from "@/lib/types";
+import type { EventPhoto, EventRow, Participation, Person } from "@/lib/types";
 
 const EVENT_COLUMNS =
-  "id, slug, name, starts_at, start_time, venue_name, address, map_url, description, badge_image";
+  "id, slug, name, starts_at, start_time, venue_name, address, map_url, description, badge_image, cover_photo_id";
 const PERSON_COLUMNS = "id, slug, display_name";
 
 // Cliente anônimo, sem cookies: mantém as páginas públicas cacheáveis.
@@ -54,6 +54,21 @@ export async function getAllEvents(): Promise<EventRow[]> {
         .order("id", { ascending: true })
         .range(from, to),
     "eventos",
+  );
+}
+
+export async function getAllEventPhotos(): Promise<EventPhoto[]> {
+  const db = publicClient();
+  return fetchAllPages<EventPhoto>(
+    (from, to) =>
+      db
+        .from("event_photos")
+        .select("id, event_id, path, thumb_path, width, height, created_at")
+        .order("event_id", { ascending: true })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    "fotos",
   );
 }
 
