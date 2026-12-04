@@ -61,6 +61,9 @@ O arquivo `.env.local` não vai para o Git.
    O conteúdo de `0002_grants.sql` já está incluído no `0001` — não é preciso
    rodá-lo em projetos novos (ele só existe para bancos criados antes dessa
    correção; rodar de novo não faz mal).
+   Depois rode também `supabase/migrations/0003_event_photos.sql`: ele cria a
+   tabela `event_photos`, a coluna de capa e o bucket público `photos` das
+   fotos dos eventos (pode ser executado mais de uma vez).
 3. **Autenticação** (Authentication → Sign In / Providers):
    - desative **Allow new users to sign up** — ninguém cria conta pelo site;
    - desative **Allow anonymous sign-ins**.

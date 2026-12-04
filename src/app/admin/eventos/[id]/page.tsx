@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/data/auth";
@@ -29,6 +30,12 @@ async function EditEvent({
           O evento foi salvo, mas sem a imagem do botton. Escolha a imagem de novo abaixo e toque em Salvar.
         </p>
       )}
+      <Link
+        href={`/admin/eventos/${event.id}/fotos`}
+        className="mb-6 flex min-h-12 items-center justify-center rounded-full border-2 border-detail px-5 py-3 font-semibold text-detail"
+      >
+        Fotos do evento
+      </Link>
       <EventForm event={event} badgeSrc={badgeUrl(event.badge_image)} />
       <form action={deleteEvent.bind(null, event.id)} className="mt-8">
         <ConfirmButton

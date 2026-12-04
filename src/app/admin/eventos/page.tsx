@@ -18,16 +18,19 @@ async function EventsList() {
   return (
     <ul className="flex flex-col gap-3">
       {events.map((e) => (
-        <li key={e.id}>
-          <Link
-            href={`/admin/eventos/${e.id}`}
-            className="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-accent"
-          >
+        <li key={e.id} className="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-sm">
+          <Link href={`/admin/eventos/${e.id}`} className="flex flex-col hover:text-detail">
             <span className="font-bold break-words">{e.name}</span>
             <span className="text-sm text-muted">
               {formatEventDate(e.starts_at)} · {e.venue_name}
             </span>
             <span className="mt-1 text-sm font-semibold text-detail underline underline-offset-4">Editar</span>
+          </Link>
+          <Link
+            href={`/admin/eventos/${e.id}/fotos`}
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-detail underline underline-offset-4"
+          >
+            Fotos
           </Link>
         </li>
       ))}
