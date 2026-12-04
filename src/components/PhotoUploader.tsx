@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { resizeForUpload } from "@/lib/imageResize";
+import { resizeForUpload, UnreadableImageError } from "@/lib/imageResize";
 import { addEventPhotos } from "@/lib/data/actions";
 import type { PhotoInput } from "@/lib/photos";
 import { createBatcher, withRetry } from "@/lib/uploadQueue";
@@ -41,8 +41,12 @@ export function PhotoUploader({ eventId }: { eventId: string }) {
     let resized;
     try {
       resized = await resizeForUpload(file);
-    } catch {
-      throw new Error("formato não suportado");
+    } catch (e) {
+      throw new Error(
+        e instanceof UnreadableImageError
+          ? "não foi possível ler este formato de foto"
+          : "não foi possível preparar a foto; tente de novo",
+      );
     }
     const supabase = createBrowserSupabase();
     const id = crypto.randomUUID();
