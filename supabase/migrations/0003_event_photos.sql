@@ -39,7 +39,7 @@ on conflict (id) do update set
 
 drop policy if exists "photos_public_read" on storage.objects;
 create policy "photos_public_read" on storage.objects
-  for select to anon, authenticated
+  for select to authenticated
   using (bucket_id = 'photos');
 
 drop policy if exists "photos_auth_insert" on storage.objects;

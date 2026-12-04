@@ -148,6 +148,7 @@ export async function saveEvent(formData: FormData): Promise<{ error?: string }>
 
 export async function deleteEvent(id: string): Promise<void> {
   await requireAdmin();
+  if (typeof id !== "string" || !UUID.test(id)) return;
   const supabase = await createServerSupabase();
 
   const { data: existing } = await supabase
@@ -160,7 +161,11 @@ export async function deleteEvent(id: string): Promise<void> {
     .from("event_photos")
     .select("path, thumb_path")
     .eq("event_id", id);
-  if (photoReadError) console.error("deleteEvent: could not read photos", photoReadError);
+  if (photoReadError) {
+    // Sem a lista, os arquivos ficariam órfãos e públicos para sempre: não exclui.
+    console.error("deleteEvent: could not read photos", photoReadError);
+    throw new Error("Não foi possível excluir o evento");
+  }
 
   const { error } = await supabase.from("events").delete().eq("id", id);
   if (error) {
@@ -425,16 +430,23 @@ export async function deleteEventPhoto(photoId: string): Promise<{ error?: strin
   if (readError) return { error: FAIL };
   if (!photo) return { error: "Foto não encontrada." };
 
-  const { error } = await supabase.from("event_photos").delete().eq("id", photoId);
-  if (error) {
-    console.error("deleteEventPhoto failed", error);
-    return { error: FAIL };
-  }
-
+  // Arquivos primeiro: se falhar, a linha fica e a organizadora vê a foto para
+  // tentar de novo (remover arquivos que já não existem não é erro).
   const { error: removeError } = await supabase.storage
     .from("photos")
     .remove([photo.path, photo.thumb_path]);
-  if (removeError) console.error("deleteEventPhoto: could not remove files", removeError);
+  if (removeError) {
+    console.error("deleteEventPhoto: could not remove files", removeError);
+    return { error: FAIL };
+  }
+
+  // A capa (events.cover_photo_id) é limpa pela FK "on delete set null".
+  const { error } = await supabase.from("event_photos").delete().eq("id", photoId);
+  if (error) {
+    console.error("deleteEventPhoto failed", error);
+    refreshPublic();
+    return { error: FAIL };
+  }
 
   refreshPublic();
   return {};
