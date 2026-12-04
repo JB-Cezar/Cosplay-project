@@ -88,7 +88,7 @@ async function HomeContent() {
 export default function Home() {
   return (
     <div className="mx-auto max-w-4xl">
-      <Suspense fallback={<p className="text-muted">Carregando...</p>}>
+      <Suspense fallback={<HomeHero event={null} cover={null} />}>
         <HomeContent />
       </Suspense>
     </div>

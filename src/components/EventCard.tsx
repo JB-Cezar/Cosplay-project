@@ -18,9 +18,9 @@ export function EventCard({
 }) {
   return (
     <li className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:border-accent hover:shadow-md">
-        <Link href={`/eventos/${event.slug}`} className="block">
-          <span className="relative block aspect-[4/3] w-full">
+      <div className="rounded-2xl border border-line bg-surface shadow-sm transition hover:border-accent hover:shadow-md">
+        <Link href={`/eventos/${event.slug}`} className="block rounded-2xl">
+          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-t-2xl">
             {cover ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -52,7 +52,7 @@ export function EventCard({
               {formatEventDate(event.starts_at)}
               {event.start_time ? ` · ${event.start_time.slice(0, 5)}` : ''}
             </span>
-            <span className="block text-sm text-muted">{event.venue_name}</span>
+            <span className="block text-sm break-words text-muted">{event.venue_name}</span>
           </span>
         </Link>
       </div>

@@ -19,7 +19,7 @@ export function HomeHero({ event, cover }: { event: EventRow | null; cover: Even
   return (
     <section
       aria-label="Destaque"
-      className="relative mb-10 flex min-h-[60vh] max-h-[520px] items-end overflow-hidden rounded-2xl bg-surface shadow-sm"
+      className="relative mb-10 flex h-[min(60vh,520px)] min-h-[320px] items-end overflow-hidden rounded-2xl bg-surface shadow-sm"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -28,6 +28,7 @@ export function HomeHero({ event, cover }: { event: EventRow | null; cover: Even
         width={cover.width}
         height={cover.height}
         decoding="async"
+        fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div
@@ -35,8 +36,11 @@ export function HomeHero({ event, cover }: { event: EventRow | null; cover: Even
         className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
       />
       <div className="relative w-full p-5 sm:p-8">
-        <p className="text-sm font-semibold text-white">Último desfile</p>
-        <h1 className="mt-1 text-3xl font-bold break-words text-white sm:text-4xl">{event.name}</h1>
+        <h1 className="text-sm font-semibold text-white">
+          Desfiles Cosplay Cuiabá <span aria-hidden="true">✨</span>
+          <span className="sr-only"> — último desfile</span>
+        </h1>
+        <h2 className="mt-1 text-3xl font-bold break-words text-white sm:text-4xl">{event.name}</h2>
         <p className="mt-1 font-semibold text-white">{formatEventDate(event.starts_at)}</p>
         <Link
           href={`/eventos/${event.slug}#fotos`}
