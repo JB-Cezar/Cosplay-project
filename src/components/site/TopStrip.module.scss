@@ -20,10 +20,9 @@
 }
 
 .link {
-  display: inline-flex;
-  align-items: center;
-  gap: $esp-1;
-  min-height: 2rem;
+  // inline (não inline-flex): assim o "…" corta nomes longos em vez de sumir com o link
+  display: inline;
+  line-height: 2rem;
   color: $cor-claro;
   text-decoration: none;
 

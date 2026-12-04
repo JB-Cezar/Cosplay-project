@@ -35,6 +35,7 @@ const required: [string, string, number][] = [
   ['cor-erro', 'cor-superficie', 4.5],
   ['cor-sucesso', 'cor-superficie', 4.5],
   ['cor-borda-campo', 'cor-superficie', 3],
+  ['cor-claro', 'cor-hero-fim', 4.5], // fim do degradê do banner sem fotos
 ]
 
 describe('_tokens.scss contrast pairs', () => {

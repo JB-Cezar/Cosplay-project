@@ -34,6 +34,9 @@ $cor-prata: #C9CEDD;
 $cor-bronze: #E39A6B;
 
 // --- Pares que o `npm test` confere (texto, fundo, mínimo) ---
+// Fim do degradê do banner sem fotos (roxo puxado para o ciano, ainda legível com texto claro)
+$cor-hero-fim: #5453F7;
+
 $pares-contraste: (
   ($cor-texto, $cor-fundo, 4.5),
   ($cor-texto, $cor-superficie, 4.5),
@@ -52,6 +55,7 @@ $pares-contraste: (
   ($cor-prata, $cor-superficie, 4.5),
   ($cor-bronze, $cor-superficie, 4.5),
   ($cor-borda-campo, $cor-superficie, 3),
+  ($cor-claro, $cor-hero-fim, 4.5),
 );
 
 // --- Fontes (carregadas em src/app/layout.tsx) ---
