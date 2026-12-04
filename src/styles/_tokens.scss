@@ -1,0 +1,78 @@
+// =====================================================================
+//  CORES E FONTES DO SITE — mude aqui e o site inteiro acompanha.
+//
+//  Como usar num arquivo .module.scss:
+//    @use '../styles/tokens' as *;      (ajuste o caminho relativo)
+//
+//  Regra de ouro: o roxo é só para FUNDO (faixa do topo, botões).
+//  Nunca use $cor-roxo como cor de texto — fica ilegível no fundo escuro.
+//  Rode `npm test` depois de mudar uma cor: ele confere o contraste.
+//
+//  Este é o ÚNICO arquivo do projeto que pode ter códigos de cor (#...).
+// =====================================================================
+
+// --- Paleta Neon / Cyberpunk ---
+$cor-fundo: #10101C;
+$cor-roxo: #7027F5;
+$cor-ciano: #00D9FF;
+$cor-rosa: #FF3DAE;
+$cor-claro: #F5F5FA;
+
+// --- Derivadas (a paleta não tinha estas) ---
+$cor-superficie: #1A1830;   // cartões, tabelas, campos
+$cor-superficie-2: #241F42; // destaque sutil (linha do placar, hover)
+$cor-texto: #F5F5FA;
+$cor-texto-suave: #B9B6D3;
+$cor-borda: #2E2A4D;        // linhas decorativas
+$cor-borda-campo: #7A74A8;  // borda de campos (precisa de 3:1)
+$cor-erro: #FF8FA3;
+$cor-sucesso: #7CF0B0;
+
+// --- Medalhas do placar (usadas como detalhe, não como fundo de texto) ---
+$cor-ouro: #FFC94D;
+$cor-prata: #C9CEDD;
+$cor-bronze: #E39A6B;
+
+// --- Pares que o `npm test` confere (texto, fundo, mínimo) ---
+$pares-contraste: (
+  ($cor-texto, $cor-fundo, 4.5),
+  ($cor-texto, $cor-superficie, 4.5),
+  ($cor-texto-suave, $cor-fundo, 4.5),
+  ($cor-texto-suave, $cor-superficie, 4.5),
+  ($cor-ciano, $cor-fundo, 4.5),
+  ($cor-ciano, $cor-superficie, 4.5),
+  ($cor-rosa, $cor-fundo, 4.5),
+  ($cor-rosa, $cor-superficie, 4.5),
+  ($cor-claro, $cor-roxo, 4.5),
+  ($cor-fundo, $cor-rosa, 4.5),
+  ($cor-fundo, $cor-ciano, 4.5),
+  ($cor-erro, $cor-superficie, 4.5),
+  ($cor-sucesso, $cor-superficie, 4.5),
+  ($cor-ouro, $cor-superficie, 4.5),
+  ($cor-prata, $cor-superficie, 4.5),
+  ($cor-bronze, $cor-superficie, 4.5),
+  ($cor-borda-campo, $cor-superficie, 3),
+);
+
+// --- Fontes (carregadas em src/app/layout.tsx) ---
+$fonte-display: var(--font-russo), 'Arial Black', system-ui, sans-serif;
+$fonte-texto: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+
+// --- Espaçamentos ---
+$esp-1: 0.25rem;
+$esp-2: 0.5rem;
+$esp-3: 0.75rem;
+$esp-4: 1rem;
+$esp-5: 1.5rem;
+$esp-6: 2rem;
+$esp-7: 3rem;
+$esp-8: 4rem;
+
+// --- Medidas ---
+$largura-max: 72rem;
+$largura-texto: 44rem;
+$largura-admin: 28rem;
+$altura-cabecalho: 4rem;
+$raio: 4px;
+$alvo-toque: 44px;
+$bp-tablet: 768px;

@@ -1,0 +1,72 @@
+// Estilos globais do site (o resto fica em cada Componente.module.scss).
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:root {
+  --cor-fundo: #{$cor-fundo};
+  --cor-superficie: #{$cor-superficie};
+  --cor-superficie-2: #{$cor-superficie-2};
+  --cor-texto: #{$cor-texto};
+  --cor-texto-suave: #{$cor-texto-suave};
+  --cor-roxo: #{$cor-roxo};
+  --cor-ciano: #{$cor-ciano};
+  --cor-rosa: #{$cor-rosa};
+  --cor-claro: #{$cor-claro};
+  --cor-borda: #{$cor-borda};
+  --cor-borda-campo: #{$cor-borda-campo};
+  --cor-erro: #{$cor-erro};
+  --cor-sucesso: #{$cor-sucesso};
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: $cor-fundo;
+  color: $cor-texto;
+  font-family: $fonte-texto;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: $fonte-display;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+a {
+  color: $cor-ciano;
+  text-underline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid $cor-ciano;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

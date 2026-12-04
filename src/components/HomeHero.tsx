@@ -6,7 +6,7 @@ import type { EventPhoto, EventRow } from '@/lib/types'
 export function HomeHero({ event, cover }: { event: EventRow | null; cover: EventPhoto | null }) {
   if (!event || !cover) {
     return (
-      <div className="mb-10 rounded-2xl bg-gradient-to-br from-accent via-[#4f46e5] to-detail-deep px-5 py-8 shadow-sm sm:py-12">
+      <div className="mb-10 rounded-2xl bg-gradient-to-br from-accent via-accent to-detail-deep px-5 py-8 shadow-sm sm:py-12">
         <h1 className="text-3xl font-bold text-white sm:text-4xl">
           Desfiles Cosplay Cuiabá <span aria-hidden="true">✨</span>
         </h1>

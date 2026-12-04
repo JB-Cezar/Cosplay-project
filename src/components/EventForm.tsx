@@ -43,7 +43,7 @@ async function shrinkImage(file: File): Promise<File> {
       blob = await toBlob(canvas, "image/png");
       if (!blob || blob.size > MAX_IMAGE_BYTES) {
         ctx.globalCompositeOperation = "destination-over";
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "white";
         ctx.fillRect(0, 0, width, height);
         blob = await toBlob(canvas, "image/jpeg", QUALITY);
       }

@@ -1,0 +1,103 @@
+// Peças de estilo reutilizáveis. Uso: @use '../styles/mixins' as *;
+@use 'tokens' as *;
+
+// A partir do tablet (768 px)
+@mixin tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+// Contorno de foco do teclado (ciano). Use offset negativo dentro de áreas
+// com overflow para o contorno não ser cortado.
+@mixin foco-visivel($offset: 2px) {
+  &:focus-visible {
+    outline: 3px solid $cor-ciano;
+    outline-offset: $offset;
+  }
+}
+
+// Esconde da tela, mas não do leitor de tela
+@mixin so-leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Alvo de âncora (#fotos): não fica escondido sob o cabeçalho fixo
+@mixin alvo-ancora {
+  scroll-margin-top: calc(#{$altura-cabecalho} + #{$esp-4});
+}
+
+// Botão "carimbo" do estilo Anime NYC: borda sólida + sombra deslocada sem
+// desfoque. Ao apertar, o botão "afunda" e a sombra some.
+@mixin botao-carimbo($fundo, $texto, $sombra) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $esp-2;
+  min-height: $alvo-toque;
+  padding: $esp-2 $esp-5;
+  border: 2px solid $cor-fundo;
+  border-radius: $raio;
+  background: $fundo;
+  color: $texto;
+  box-shadow: 3px 3px 0 $sombra;
+  font-family: $fonte-display;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+
+  &:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.55;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  @include foco-visivel(3px);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Título display entre duas linhas laterais (── O QUE ──)
+@mixin titulo-com-linhas($cor) {
+  display: flex;
+  align-items: center;
+  gap: $esp-3;
+  color: $cor;
+  font-family: $fonte-display;
+  text-transform: uppercase;
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: $cor;
+  }
+}

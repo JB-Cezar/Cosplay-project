@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Nunito, Russo_One } from "next/font/google";
 import "./globals.css";
+import "@/styles/globals.scss";
 
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin", "latin-ext"],
 });
 
-const baloo = Baloo_2({
-  variable: "--font-baloo",
+const russo = Russo_One({
+  variable: "--font-russo",
+  weight: "400",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -28,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${nunito.variable} ${baloo.variable} h-full antialiased`}
+      className={`${nunito.variable} ${russo.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <header className="bg-linear-to-r from-accent to-detail-deep border-b-2 border-detail text-white shadow-md">
