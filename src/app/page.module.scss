@@ -1,0 +1,60 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.pagina {
+  max-width: $largura-max;
+  margin: 0 auto;
+}
+
+.secao {
+  margin-bottom: $esp-8;
+}
+
+.ancora {
+  @include alvo-ancora;
+}
+
+.vazio {
+  text-align: center;
+  color: $cor-texto-suave;
+  font-weight: 700;
+}
+
+.acao {
+  display: flex;
+  justify-content: center;
+  margin: $esp-5 0 0;
+}
+
+// faixa com rolagem lateral; o padding deixa espaço para o contorno de foco
+.faixa {
+  display: flex;
+  gap: $esp-3;
+  list-style: none;
+  margin: 0;
+  padding: $esp-2 $esp-1 $esp-3;
+  overflow-x: auto;
+}
+
+.faixaItem {
+  flex-shrink: 0;
+}
+
+.miniatura {
+  display: block;
+  border: 2px solid $cor-roxo;
+  border-radius: $raio;
+
+  &:hover {
+    border-color: $cor-ciano;
+  }
+
+  @include foco-visivel(2px);
+}
+
+.miniFoto {
+  display: block;
+  width: 9rem;
+  height: 9rem;
+  object-fit: cover;
+}

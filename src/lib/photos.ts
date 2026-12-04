@@ -102,3 +102,11 @@ export function nextIndex(i: number, delta: number, total: number): number {
   if (total <= 0) return 0;
   return (((i + delta) % total) + total) % total;
 }
+
+/** Fotos do banner: a capa primeiro (se estiver na lista), depois as outras por created_at asc; no máximo `limit`. */
+export function carouselPhotos(eventPhotos: EventPhoto[], coverId: string | null, limit = 5): EventPhoto[] {
+  const sorted = [...eventPhotos].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const cover = coverId ? sorted.find((p) => p.id === coverId) : undefined;
+  const ordered = cover ? [cover, ...sorted.filter((p) => p !== cover)] : sorted;
+  return ordered.slice(0, limit);
+}

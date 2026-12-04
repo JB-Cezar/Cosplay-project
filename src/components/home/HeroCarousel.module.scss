@@ -1,0 +1,179 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.srOnly {
+  @include so-leitor-de-tela;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: min(60vh, 520px);
+  min-height: 320px;
+  margin-bottom: $esp-6;
+  border: 2px solid $cor-ciano;
+  border-radius: $raio;
+  background: $cor-superficie;
+  overflow: hidden;
+}
+
+.estatico {
+  height: auto;
+  min-height: 0;
+  align-items: center;
+  background: linear-gradient(135deg, $cor-roxo 0%, $cor-roxo 45%, $cor-ciano 140%);
+}
+
+.slides {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.ativo {
+  opacity: 1;
+}
+
+.sombra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba($cor-fundo, 0.92) 0%, rgba($cor-fundo, 0.55) 45%, transparent 100%);
+}
+
+.texto {
+  position: relative;
+  width: 100%;
+  padding: $esp-6 $esp-4 $esp-7;
+
+  @include tablet {
+    padding: $esp-7 $esp-6;
+  }
+
+  .estatico & {
+    padding: $esp-7 $esp-5;
+  }
+}
+
+.titulo {
+  margin: 0;
+  color: $cor-claro;
+  font-size: 2rem;
+  line-height: 1.1;
+
+  @include tablet {
+    font-size: 3rem;
+  }
+}
+
+.sub {
+  max-width: $largura-texto;
+  margin: $esp-3 0 0;
+  color: $cor-claro;
+  font-weight: 600;
+}
+
+.selo {
+  display: inline-block;
+  margin: 0 0 $esp-2;
+  padding: $esp-1 $esp-2;
+  background: $cor-rosa;
+  color: $cor-fundo;
+  font-family: $fonte-display;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.evento {
+  margin: 0;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+
+  @include tablet {
+    font-size: 2.75rem;
+  }
+}
+
+.eventoLink {
+  color: $cor-claro;
+  text-decoration: none;
+
+  &:hover {
+    color: $cor-ciano;
+  }
+
+  @include foco-visivel(3px);
+}
+
+.data {
+  margin: $esp-1 0 0;
+  color: $cor-ciano;
+  font-weight: 800;
+}
+
+.seta {
+  @include botao-carimbo($cor-roxo, $cor-claro, $cor-ciano);
+  position: absolute;
+  top: 40%;
+  min-width: $alvo-toque;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.anterior {
+  left: $esp-2;
+}
+
+.proxima {
+  right: $esp-2;
+}
+
+.bolinhas {
+  position: absolute;
+  right: $esp-3;
+  bottom: $esp-2;
+  display: flex;
+}
+
+// área de toque de 44 px, bolinha visível pequena
+.bolinha {
+  position: relative;
+  width: $alvo-toque;
+  height: $alvo-toque;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid $cor-claro;
+    border-radius: 50%;
+  }
+
+  &[aria-current='true']::after {
+    background: $cor-rosa;
+    border-color: $cor-rosa;
+  }
+
+  @include foco-visivel(-6px);
+}

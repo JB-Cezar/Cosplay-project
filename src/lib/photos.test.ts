@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { EventPhoto } from "./types";
 import {
+  carouselPhotos,
   effectiveCover,
   isValidPhotoPath,
   latestEventWithPhotos,
@@ -128,5 +130,27 @@ describe("nextIndex", () => {
     expect(nextIndex(0, 1, 1)).toBe(0);
     expect(nextIndex(0, -1, 1)).toBe(0);
     expect(nextIndex(0, 1, 0)).toBe(0);
+  });
+});
+
+describe("carouselPhotos", () => {
+  const p = (id: string, c: string) =>
+    ({ id, event_id: "e", path: `e/${id}.webp`, thumb_path: `e/${id}-thumb.webp`, width: 1, height: 1, created_at: c }) as EventPhoto;
+  const ps = [p("b", "2026-01-02T00:00:00Z"), p("a", "2026-01-01T00:00:00Z"), p("c", "2026-01-03T00:00:00Z")];
+
+  it("puts the cover first, then the rest by created_at asc", () => {
+    expect(carouselPhotos(ps, "c").map((x) => x.id)).toEqual(["c", "a", "b"]);
+  });
+  it("without cover keeps created_at asc", () => {
+    expect(carouselPhotos(ps, null).map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+  it("ignores a cover id that is not in the list", () => {
+    expect(carouselPhotos(ps, "zzz").map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+  it("respects the limit", () => {
+    expect(carouselPhotos(ps, "a", 2).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+  it("returns empty for no photos", () => {
+    expect(carouselPhotos([], null)).toEqual([]);
   });
 });

@@ -2,8 +2,12 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { EventList } from '@/components/EventCard'
-import { HomeHero } from '@/components/HomeHero'
+import { EventInfoTriple } from '@/components/event/EventInfoTriple'
+import { HeroCarousel } from '@/components/home/HeroCarousel'
+import { Shortcuts } from '@/components/home/Shortcuts'
 import { RankingTable } from '@/components/RankingTable'
+import { Button } from '@/components/ui/Button'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import {
   getAllEventPhotosCached,
   getAllEventsCached,
@@ -11,8 +15,10 @@ import {
   getAllPeopleCached,
 } from '@/lib/data/cached'
 import { isUpcoming, todayInCuiaba, yearOf } from '@/lib/dates'
-import { effectiveCover, latestEventWithPhotos, photosByEvent, photoUrl, sortRecentPhotos } from '@/lib/photos'
+import { nextUpcomingEvent } from '@/lib/nextEvent'
+import { carouselPhotos, latestEventWithPhotos, photosByEvent, photoUrl, sortRecentPhotos } from '@/lib/photos'
 import { rank } from '@/lib/ranking'
+import s from './page.module.scss'
 
 async function HomeContent() {
   await connection() // "hoje" depende do momento da requisição
@@ -25,27 +31,51 @@ async function HomeContent() {
   ])
   const byEvent = photosByEvent(allPhotos)
   const heroEvent = latestEventWithPhotos(events, byEvent, today)
-  const heroCover = heroEvent ? effectiveCover(heroEvent, byEvent) : null
+  const slides = heroEvent ? carouselPhotos(byEvent.get(heroEvent.id) ?? [], heroEvent.cover_photo_id) : []
   const recent = sortRecentPhotos(allPhotos, events, today, 8)
   const eventById = new Map(events.map(e => [e.id, e]))
-  const upcoming = events.filter(e => isUpcoming(e, today)).slice(0, 3) // já em ordem asc
+  const next = nextUpcomingEvent(events, today)
+  const more = events.filter(e => isUpcoming(e, today) && e !== next).slice(0, 2) // já em ordem asc
   const past = events.filter(e => !isUpcoming(e, today)).reverse().slice(0, 4)
   const year = yearOf(today)
   const top = rank(people, events, participations, year).slice(0, 10)
 
   return (
     <>
-      <HomeHero event={heroEvent} cover={heroCover} />
+      <HeroCarousel event={heroEvent} slides={slides} />
+      <Shortcuts hasPhotos={recent.length > 0} />
+
+      <section className={s.secao} aria-labelledby="proximo-desfile">
+        <SectionTitle id="proximo-desfile">Próximo desfile</SectionTitle>
+        {next ? (
+          <EventInfoTriple event={next} showEventLink />
+        ) : (
+          <p className={s.vazio}>Nenhum desfile marcado ainda — fique de olho!</p>
+        )}
+      </section>
+
+      {more.length > 0 && (
+        <section className={s.secao} aria-labelledby="mais-eventos">
+          <SectionTitle id="mais-eventos">Mais eventos</SectionTitle>
+          <EventList events={more} empty="" showMapLink photos={byEvent} />
+          <p className={s.acao}>
+            <Button variant="contorno" href="/eventos">
+              Ver calendário
+            </Button>
+          </p>
+        </section>
+      )}
+
       {recent.length > 0 && (
-        <section className="mb-10" aria-labelledby="fotos-recentes">
-          <h2 id="fotos-recentes" className="mb-3 text-2xl font-bold text-foreground">Fotos recentes</h2>
-          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pt-2 pb-2 sm:mx-0 sm:px-0">
+        <section className={`${s.secao} ${s.ancora}`} id="fotos-recentes" aria-labelledby="fotos-recentes-titulo">
+          <SectionTitle id="fotos-recentes-titulo">Fotos recentes</SectionTitle>
+          <ul className={s.faixa}>
             {recent.map(p => {
               const ev = eventById.get(p.event_id)
               if (!ev) return null
               return (
-                <li key={p.id} className="shrink-0">
-                  <Link href={`/eventos/${ev.slug}#fotos`} className="block rounded-xl focus-visible:outline-offset-[-3px]">
+                <li key={p.id} className={s.faixaItem}>
+                  <Link href={`/eventos/${ev.slug}#fotos`} className={s.miniatura}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photoUrl(p.thumb_path)}
@@ -54,7 +84,7 @@ async function HomeContent() {
                       height={144}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-square h-36 w-36 rounded-xl border border-line object-cover"
+                      className={s.miniFoto}
                     />
                   </Link>
                 </li>
@@ -63,22 +93,19 @@ async function HomeContent() {
           </ul>
         </section>
       )}
-      <section className="mb-10">
-        <h2 className="mb-3 text-2xl font-bold text-foreground">Próximos eventos</h2>
-        <EventList events={upcoming} empty="Nenhum evento marcado ainda" showMapLink photos={byEvent} />
-        <p className="mt-3">
-          <Link href="/eventos" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">Ver calendário →</Link>
-        </p>
-      </section>
-      <section className="mb-10">
-        <h2 className="mb-3 text-2xl font-bold text-foreground">Placar {year}</h2>
+
+      <section className={s.secao} aria-labelledby="placar">
+        <SectionTitle id="placar">Placar {year}</SectionTitle>
         <RankingTable rows={top} empty="Ainda ninguém tem bottons neste ano" />
-        <p className="mt-3">
-          <Link href="/placar" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">Ver placar completo →</Link>
+        <p className={s.acao}>
+          <Button variant="roxo" href="/placar">
+            Ver placar completo
+          </Button>
         </p>
       </section>
-      <section>
-        <h2 className="mb-3 text-2xl font-bold text-foreground">Últimos desfiles</h2>
+
+      <section className={s.secao} aria-labelledby="ultimos-desfiles">
+        <SectionTitle id="ultimos-desfiles">Últimos desfiles</SectionTitle>
         <EventList events={past} empty="Nenhum desfile realizado ainda" showBadge photos={byEvent} />
       </section>
     </>
@@ -87,8 +114,8 @@ async function HomeContent() {
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-4xl">
-      <Suspense fallback={<HomeHero event={null} cover={null} />}>
+    <div className={s.pagina}>
+      <Suspense fallback={<HeroCarousel event={null} slides={[]} />}>
         <HomeContent />
       </Suspense>
     </div>

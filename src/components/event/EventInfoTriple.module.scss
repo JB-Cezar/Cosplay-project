@@ -1,0 +1,58 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.triplo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $esp-7;
+
+  @include tablet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $esp-6;
+  }
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $esp-3;
+  min-width: 0;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.nome {
+  font-family: $fonte-display;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.descricao {
+  color: $cor-texto-suave;
+  max-width: $largura-texto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.quando {
+  color: $cor-ciano;
+  font-family: $fonte-display;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.local {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.endereco {
+  color: $cor-texto-suave;
+  overflow-wrap: anywhere;
+}
