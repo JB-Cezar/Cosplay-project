@@ -1,0 +1,43 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.footer {
+  background: $cor-rosa;
+  color: $cor-fundo;
+}
+
+.inner {
+  max-width: $largura-max;
+  margin: 0 auto;
+  padding: $esp-6 $esp-4;
+  text-align: center;
+}
+
+.nome {
+  margin: 0;
+  font-family: $fonte-display;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.texto {
+  margin: $esp-1 0 0;
+  font-weight: 700;
+}
+
+.admin {
+  display: inline-flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  margin-top: $esp-2;
+  color: $cor-fundo;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: 3px solid $cor-fundo;
+    outline-offset: 2px;
+  }
+}

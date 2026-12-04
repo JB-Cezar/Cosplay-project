@@ -1,0 +1,85 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.nav {
+  display: flex;
+  align-items: center;
+}
+
+.srOnly {
+  @include so-leitor-de-tela;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $alvo-toque;
+  min-height: $alvo-toque;
+  border: 2px solid $cor-ciano;
+  border-radius: $raio;
+  background: transparent;
+  color: $cor-claro;
+  font-size: 1.25rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include foco-visivel;
+  }
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: $esp-2 $esp-4 $esp-4;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: $cor-fundo;
+  border-bottom: 2px solid $cor-ciano;
+
+  &.open {
+    display: block;
+  }
+
+  @include tablet {
+    display: flex;
+    gap: $esp-1;
+    position: static;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  padding: 0 $esp-3;
+  font-family: $fonte-display;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $cor-claro;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+
+  &:hover {
+    color: $cor-ciano;
+  }
+
+  &[aria-current='page'] {
+    color: $cor-ciano;
+    border-bottom-color: $cor-rosa;
+  }
+
+  &:focus-visible {
+    @include foco-visivel(-3px);
+  }
+}

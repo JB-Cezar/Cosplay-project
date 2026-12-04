@@ -1,0 +1,36 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.main {
+  flex: 1;
+  padding: $esp-6 $esp-4;
+  outline: none;
+}
+
+.pular {
+  @include so-leitor-de-tela;
+
+  &:focus {
+    position: fixed;
+    top: $esp-2;
+    left: $esp-2;
+    z-index: 50;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    padding: $esp-2 $esp-4;
+    background: $cor-ciano;
+    color: $cor-fundo;
+    font-weight: 800;
+  }
+}

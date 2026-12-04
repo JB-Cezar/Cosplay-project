@@ -1,0 +1,54 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: $cor-fundo;
+  border-bottom: 2px solid $cor-ciano;
+}
+
+.inner {
+  position: relative;
+  max-width: $largura-max;
+  margin: 0 auto;
+  height: $altura-cabecalho;
+  padding: 0 $esp-4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $esp-4;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: $alvo-toque;
+  font-family: $fonte-display;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:focus-visible {
+    @include foco-visivel;
+  }
+
+  @include tablet {
+    font-size: 1.4rem;
+  }
+}
+
+.rosa {
+  color: $cor-rosa;
+}
+
+.ciano {
+  color: $cor-ciano;
+}
+
+.claro {
+  color: $cor-claro;
+}

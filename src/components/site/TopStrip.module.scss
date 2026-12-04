@@ -1,0 +1,39 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.strip {
+  background: $cor-roxo;
+  color: $cor-claro;
+}
+
+.inner {
+  max-width: $largura-max;
+  margin: 0 auto;
+  padding: $esp-1 $esp-4;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: $esp-1;
+  min-height: 2rem;
+  color: $cor-claro;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  // dentro de área com overflow: contorno para dentro
+  &:focus-visible {
+    outline: 3px solid $cor-ciano;
+    outline-offset: -3px;
+  }
+}
