@@ -1,0 +1,80 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.calendario {
+  padding: $esp-3;
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+
+  @include tablet {
+    padding: $esp-5;
+  }
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $esp-2;
+  margin-bottom: $esp-4;
+}
+
+.seta {
+  min-width: $alvo-toque;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.mes {
+  margin: 0;
+  font-size: 1.15rem;
+  text-align: center;
+  color: $cor-texto;
+
+  @include tablet {
+    font-size: 1.4rem;
+  }
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $esp-1;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.semana {
+  padding: $esp-1 0;
+  font-weight: 800;
+  color: $cor-texto-suave;
+}
+
+.dia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $alvo-toque;
+  border: 2px solid transparent;
+  border-radius: $raio;
+  color: $cor-texto;
+}
+
+.comEvento {
+  background: $cor-roxo;
+  color: $cor-claro;
+  font-weight: 800;
+  text-decoration: none;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+
+  @include foco-visivel(2px);
+}
+
+.hoje {
+  border-color: $cor-ciano;
+  font-weight: 800;
+}

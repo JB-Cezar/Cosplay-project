@@ -23,9 +23,7 @@
   font-size: 1.25rem;
   cursor: pointer;
 
-  &:focus-visible {
-    @include foco-visivel;
-  }
+  @include foco-visivel;
 
   @include tablet {
     display: none;
@@ -79,7 +77,5 @@
     border-bottom-color: $cor-rosa;
   }
 
-  &:focus-visible {
-    @include foco-visivel(-3px);
-  }
+  @include foco-visivel(-3px);
 }

@@ -1,0 +1,107 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.vazio {
+  color: $cor-texto-suave;
+}
+
+.srOnly {
+  @include so-leitor-de-tela;
+}
+
+.moldura {
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th {
+    padding: $esp-2 $esp-3;
+    border-bottom: 2px solid $cor-ciano;
+    font-family: $fonte-display;
+    font-size: 0.85rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: $cor-texto-suave;
+  }
+
+  td {
+    padding: $esp-1 $esp-3;
+    border-bottom: 1px solid $cor-borda;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.colPos {
+  width: 5rem;
+}
+
+.colQtd {
+  text-align: right;
+}
+
+.pos {
+  font-family: $fonte-display;
+  color: $cor-ciano;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.medalha {
+  margin-right: $esp-1;
+  font-size: 1.25rem;
+}
+
+// medalhas: só um detalhe na borda esquerda, o texto continua legível
+.ouro td:first-child {
+  box-shadow: inset 4px 0 0 $cor-ouro;
+}
+
+.prata td:first-child {
+  box-shadow: inset 4px 0 0 $cor-prata;
+}
+
+.bronze td:first-child {
+  box-shadow: inset 4px 0 0 $cor-bronze;
+}
+
+.nome {
+  display: inline-flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  color: $cor-texto;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: $cor-ciano;
+    text-decoration: underline;
+  }
+
+  @include foco-visivel(-3px);
+}
+
+.destaque {
+  font-weight: 800;
+}
+
+.qtd {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.1rem $esp-2;
+  border: 2px solid $cor-rosa;
+  border-radius: $raio;
+  color: $cor-rosa;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

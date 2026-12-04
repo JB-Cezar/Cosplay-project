@@ -1,0 +1,33 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.botao {
+  // base comum; as cores vêm da variante
+  @include botao-carimbo($cor-roxo, $cor-claro, $cor-ciano);
+}
+
+.roxo {
+  background: $cor-roxo;
+  color: $cor-claro;
+  box-shadow: 3px 3px 0 $cor-ciano;
+}
+
+.rosa {
+  background: $cor-rosa;
+  color: $cor-fundo;
+  box-shadow: 3px 3px 0 $cor-claro;
+}
+
+.contorno {
+  background: transparent;
+  color: $cor-ciano;
+  border-color: $cor-ciano;
+  box-shadow: 3px 3px 0 $cor-roxo;
+}
+
+// estados de botão-carimbo precisam vencer as variantes
+.botao:active:not(:disabled),
+.botao:disabled,
+.botao[aria-disabled='true'] {
+  box-shadow: none;
+}

@@ -1,0 +1,55 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.vazio {
+  color: $cor-texto-suave;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $esp-4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include tablet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $esp-2;
+  height: 100%;
+  padding: $esp-3;
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+  color: $cor-texto;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $cor-rosa;
+  }
+
+  @include foco-visivel(3px);
+}
+
+.nome {
+  font-size: 0.9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.data {
+  font-size: 0.8rem;
+  color: $cor-texto-suave;
+}

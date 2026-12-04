@@ -1,0 +1,126 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $esp-2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: $esp-3;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.miniatura {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 2px solid $cor-roxo;
+  border-radius: $raio;
+  background: $cor-superficie;
+  cursor: zoom-in;
+
+  &:hover {
+    border-color: $cor-ciano;
+  }
+
+  // dentro da grade: contorno para dentro, nunca cortado
+  @include foco-visivel(-5px);
+}
+
+.miniFoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.dialogo {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba($cor-fundo, 0.95);
+  color: $cor-claro;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: rgba($cor-fundo, 0.95);
+  }
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $esp-3;
+}
+
+.contador {
+  margin: 0;
+  font-family: $fonte-display;
+}
+
+.palco {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 $esp-1 $esp-3;
+}
+
+.fotoGrande {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.navBtn {
+  @include botao-carimbo($cor-roxo, $cor-claro, $cor-ciano);
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.anterior,
+.proxima {
+  position: absolute;
+  top: 50%;
+  margin-top: -1.5rem;
+}
+
+.anterior {
+  left: $esp-2;
+}
+
+.proxima {
+  right: $esp-2;
+}
+
+// o "afundar" do carimbo não pode tirar a seta do lugar
+.anterior:active:not(:disabled),
+.proxima:active:not(:disabled) {
+  transform: translate(3px, 3px);
+}

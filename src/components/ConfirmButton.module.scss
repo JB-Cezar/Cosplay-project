@@ -1,0 +1,7 @@
+@use '../styles/tokens' as *;
+
+// destrutivo: contorno com texto de erro (nunca botão rosa cheio)
+.perigo {
+  color: $cor-erro;
+  border-color: $cor-erro;
+}

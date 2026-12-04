@@ -1,0 +1,113 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.lista {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $esp-5;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.vazio {
+  color: $cor-texto-suave;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-3;
+  min-width: 0;
+}
+
+// sem overflow aqui: o contorno de foco do link não pode ser cortado
+.card {
+  display: block;
+  border: 2px solid $cor-borda;
+  border-radius: $raio;
+  background: $cor-superficie;
+  color: $cor-texto;
+  text-decoration: none;
+  transition: border-color 120ms ease;
+
+  &:hover {
+    border-color: $cor-ciano;
+  }
+
+  @include foco-visivel(3px);
+}
+
+.capa {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  border-radius: $raio $raio 0 0;
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.semCapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, $cor-roxo, $cor-ciano);
+  font-size: 3rem;
+}
+
+.broche {
+  position: absolute;
+  right: $esp-3;
+  bottom: $esp-3;
+  display: block;
+  border: 2px solid $cor-claro;
+  border-radius: 50%;
+  line-height: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-1;
+  padding: $esp-4;
+}
+
+.nome {
+  font-family: $fonte-display;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.data {
+  color: $cor-ciano;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.local {
+  color: $cor-texto-suave;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.mapa {
+  align-self: flex-start;
+}

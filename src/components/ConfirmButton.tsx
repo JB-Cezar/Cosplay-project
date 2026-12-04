@@ -1,8 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import s from "./ConfirmButton.module.scss";
 
-/** Botão de submit que pede confirmação nativa antes de enviar o formulário. */
+/** Botão de submit (destrutivo) que pede confirmação nativa antes de enviar o formulário. */
 export function ConfirmButton({
   message,
   className,
@@ -13,14 +15,15 @@ export function ConfirmButton({
   children: ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="submit"
-      className={className}
+      variant="contorno"
+      className={[s.perigo, className].filter(Boolean).join(" ")}
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault();
       }}
     >
       {children}
-    </button>
+    </Button>
   );
 }
