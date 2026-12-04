@@ -1,0 +1,111 @@
+// Estilos comuns das páginas públicas (largura, título da página, seções, mensagens).
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.pagina {
+  max-width: $largura-max;
+  margin: 0 auto;
+}
+
+.estreita {
+  max-width: $largura-texto;
+  margin: 0 auto;
+}
+
+.titulo {
+  margin: 0 0 $esp-6;
+  color: $cor-claro;
+  font-size: 2rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+
+  @include tablet {
+    font-size: 2.75rem;
+  }
+}
+
+.carregando,
+.suave {
+  color: $cor-texto-suave;
+}
+
+.secao {
+  margin-top: $esp-8;
+}
+
+// caixa centralizada das páginas de erro / 404
+.aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $esp-4;
+  max-width: 28rem;
+  margin: $esp-6 auto;
+  padding: $esp-7 $esp-5;
+  border: 2px solid $cor-ciano;
+  border-radius: $raio;
+  background: $cor-superficie;
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: $cor-texto-suave;
+  }
+}
+
+.avisoIcone {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.avisoTitulo {
+  margin: 0;
+  font-size: 1.75rem;
+  color: $cor-rosa;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $esp-4;
+}
+
+// abas do placar
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $esp-3;
+  margin-bottom: $esp-6;
+}
+
+.abas .abaAtiva {
+  background: $cor-roxo;
+  color: $cor-claro;
+  border-color: $cor-roxo;
+}
+
+// pessoa
+.cabecalhoPessoa {
+  margin-bottom: $esp-7;
+  padding: $esp-5;
+  border: 2px solid $cor-borda;
+  border-left: 6px solid $cor-rosa;
+  border-radius: $raio;
+  background: $cor-superficie;
+
+  .titulo {
+    margin-bottom: $esp-2;
+  }
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: $esp-2;
+  margin: 0;
+  color: $cor-ciano;
+  font-family: $fonte-display;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}

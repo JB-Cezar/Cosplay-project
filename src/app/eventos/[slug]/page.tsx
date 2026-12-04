@@ -3,16 +3,18 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { notFound } from 'next/navigation'
 import { BadgeImage } from '@/components/BadgeImage'
+import { EventInfoTriple } from '@/components/event/EventInfoTriple'
 import { PhotoGallery } from '@/components/PhotoGallery'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import {
   getAllEventPhotosCached,
   getAllParticipationsCached,
   getAllPeopleCached,
   getEventBySlugCached,
 } from '@/lib/data/cached'
-import { formatEventDate, isUpcoming, todayInCuiaba } from '@/lib/dates'
-import { mapLink } from '@/lib/maps'
+import { isUpcoming, todayInCuiaba } from '@/lib/dates'
 import { effectiveCover, photosByEvent, photoUrl } from '@/lib/photos'
+import s from './page.module.scss'
 
 async function Attendees({ eventId, startsAt }: { eventId: string; startsAt: string }) {
   await connection()
@@ -24,15 +26,15 @@ async function Attendees({ eventId, startsAt }: { eventId: string; startsAt: str
   const ids = new Set(participations.filter(p => p.event_id === eventId).map(p => p.person_id))
   const attendees = people.filter(p => ids.has(p.id)) // já ordenadas por nome
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 text-2xl font-bold text-foreground">Quem participou</h2>
+    <section className={s.secao} aria-labelledby="participantes">
+      <SectionTitle id="participantes">Quem participou</SectionTitle>
       {attendees.length === 0 ? (
-        <p className="text-muted">Ninguém registrado neste desfile.</p>
+        <p className={s.suave}>Ninguém registrado neste desfile.</p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className={s.participantes}>
           {attendees.map(p => (
             <li key={p.id}>
-              <Link href={`/pessoas/${p.slug}`} className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
+              <Link href={`/pessoas/${p.slug}`} className={s.pessoa}>
                 {p.display_name}
               </Link>
             </li>
@@ -56,7 +58,7 @@ export default async function EventPage({ params }: PageProps<'/eventos/[slug]'>
   const cover = effectiveCover(event, byEvent)
 
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className={s.pagina}>
       {cover && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -66,46 +68,19 @@ export default async function EventPage({ params }: PageProps<'/eventos/[slug]'>
           height={cover.height}
           fetchPriority="high"
           decoding="async"
-          className="mb-6 aspect-[4/3] w-full rounded-2xl border border-line bg-surface object-cover"
+          className={s.capa}
         />
       )}
-      <div className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+      <header className={s.cabecalho}>
         <BadgeImage path={event.badge_image} alt={event.name} size={96} />
-        <h1 className="min-w-0 text-2xl font-bold text-foreground break-words sm:text-3xl">{event.name}</h1>
-      </div>
-      <dl className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4">
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-wide text-muted">Data</dt>
-          <dd>
-            {formatEventDate(event.starts_at)}
-            {event.start_time ? ` às ${event.start_time.slice(0, 5)}` : ''}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm font-semibold uppercase tracking-wide text-muted">Local</dt>
-          <dd>{event.venue_name}</dd>
-          <dd className="text-muted">{event.address}</dd>
-        </div>
-        {event.description && (
-          <div>
-            <dt className="text-sm font-semibold uppercase tracking-wide text-muted">Sobre</dt>
-            <dd className="whitespace-pre-line">{event.description}</dd>
-          </div>
-        )}
-      </dl>
-      <a
-        href={mapLink(event)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-white shadow-sm hover:bg-accent-hover"
-      >
-        <span aria-hidden="true">📍</span> Abrir no Google Maps
-      </a>
+        <h1 className={s.titulo}>{event.name}</h1>
+      </header>
+      <EventInfoTriple event={event} headingLevel="h2" />
       {photos.length > 0 && (
-        <section id="fotos" className="mt-8 scroll-mt-20">
-          <h2 className="mb-3 text-2xl font-bold text-foreground">Fotos ({photos.length})</h2>
+        <section id="fotos" className={`${s.secao} ${s.ancora}`} aria-labelledby="fotos-titulo">
+          <SectionTitle id="fotos-titulo">Fotos ({photos.length})</SectionTitle>
           <PhotoGallery photos={photos} eventName={event.name} />
-          <p className="mt-4 text-muted">Quer tirar uma foto sua do site? Fale com as organizadoras.</p>
+          <p className={s.nota}>Quer tirar uma foto sua do site? Fale com as organizadoras.</p>
         </section>
       )}
       <Suspense fallback={null}>

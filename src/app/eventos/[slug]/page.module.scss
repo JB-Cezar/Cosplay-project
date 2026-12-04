@@ -1,0 +1,86 @@
+@use '../../../styles/tokens' as *;
+@use '../../../styles/mixins' as *;
+
+.pagina {
+  max-width: $largura-max;
+  margin: 0 auto;
+}
+
+.capa {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  aspect-ratio: 4 / 3;
+  margin-bottom: $esp-6;
+  border: 2px solid $cor-ciano;
+  border-radius: $raio;
+  background: $cor-superficie;
+  object-fit: cover;
+
+  @include tablet {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: $esp-4;
+  margin-bottom: $esp-8;
+}
+
+.titulo {
+  min-width: 0;
+  margin: 0;
+  color: $cor-claro;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+
+  @include tablet {
+    font-size: 2.75rem;
+  }
+}
+
+.secao {
+  margin-top: $esp-8;
+}
+
+.ancora {
+  @include alvo-ancora;
+}
+
+.suave,
+.nota {
+  color: $cor-texto-suave;
+}
+
+.nota {
+  margin: $esp-4 0 0;
+  text-align: center;
+}
+
+.participantes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $esp-1 $esp-4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pessoa {
+  display: inline-flex;
+  align-items: center;
+  min-height: $alvo-toque;
+  color: $cor-ciano;
+  font-weight: 700;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include foco-visivel;
+}

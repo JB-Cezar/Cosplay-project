@@ -2,9 +2,11 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { EventList } from '@/components/EventCard'
 import { MonthCalendar } from '@/components/MonthCalendar'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { getAllEventPhotosCached, getAllEventsCached } from '@/lib/data/cached'
 import { photosByEvent } from '@/lib/photos'
 import { isUpcoming, todayInCuiaba } from '@/lib/dates'
+import s from '../pagina.module.scss'
 
 export const metadata = { title: 'Eventos | Desfiles Cosplay Cuiabá' }
 
@@ -20,12 +22,12 @@ async function EventsContent() {
   return (
     <>
       <MonthCalendar events={calendarEvents} today={today} />
-      <section className="mt-10">
-        <h2 className="mb-3 text-2xl font-bold text-foreground">Próximos</h2>
+      <section className={s.secao} aria-labelledby="proximos">
+        <SectionTitle id="proximos">Próximos</SectionTitle>
         <EventList events={upcoming} empty="Nenhum evento marcado ainda" showMapLink photos={byEvent} />
       </section>
-      <section className="mt-10">
-        <h2 className="mb-3 text-2xl font-bold text-foreground">Anteriores</h2>
+      <section className={s.secao} aria-labelledby="anteriores">
+        <SectionTitle id="anteriores">Já aconteceram</SectionTitle>
         <EventList events={past} empty="Nenhum desfile realizado ainda" showBadge photos={byEvent} />
       </section>
     </>
@@ -34,9 +36,9 @@ async function EventsContent() {
 
 export default function EventsPage() {
   return (
-    <div className="mx-auto max-w-4xl">
-      <h1 className="mb-6 text-3xl font-bold text-foreground">Eventos</h1>
-      <Suspense fallback={<p className="text-muted">Carregando...</p>}>
+    <div className={s.pagina}>
+      <h1 className={s.titulo}>Eventos</h1>
+      <Suspense fallback={<p className={s.carregando}>Carregando...</p>}>
         <EventsContent />
       </Suspense>
     </div>

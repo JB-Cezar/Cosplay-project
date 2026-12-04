@@ -1,7 +1,8 @@
 "use client"; // Error boundaries precisam ser Client Components
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import s from "./pagina.module.scss";
 
 export default function Error({
   error,
@@ -17,23 +18,19 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-10 text-center shadow-sm">
-      <span aria-hidden="true" className="text-5xl">😵</span>
-      <h1 className="text-3xl font-bold text-foreground">Algo deu errado</h1>
-      <p className="text-muted">
-        Não foi possível carregar esta parte do site. Verifique a internet e tente de novo.
-      </p>
-      <button
-        type="button"
-        // retry() busca os dados de novo no servidor; reset() só redesenha (fallback).
-        onClick={() => (retry ? retry() : reset?.())}
-        className="min-h-12 rounded-full bg-accent px-5 font-bold text-white shadow-sm hover:bg-accent-hover"
-      >
-        Tentar de novo
-      </button>
-      <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-detail underline-offset-4 hover:underline">
-        Voltar ao Início
-      </Link>
+    <div className={s.aviso}>
+      <span aria-hidden="true" className={s.avisoIcone}>😵</span>
+      <h1 className={s.avisoTitulo}>Algo deu errado</h1>
+      <p>Não foi possível carregar esta parte do site. Verifique a internet e tente de novo.</p>
+      <div className={s.acoes}>
+        {/* retry() busca os dados de novo no servidor; reset() só redesenha (fallback). */}
+        <Button variant="rosa" onClick={() => (retry ? retry() : reset?.())}>
+          Tentar de novo
+        </Button>
+        <Button variant="roxo" href="/">
+          Voltar ao início
+        </Button>
+      </div>
     </div>
   );
 }

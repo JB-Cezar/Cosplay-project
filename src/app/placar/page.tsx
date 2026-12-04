@@ -1,7 +1,7 @@
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { RankingTable } from '@/components/RankingTable'
+import { Button } from '@/components/ui/Button'
 import {
   getAllEventsCached,
   getAllParticipationsCached,
@@ -9,6 +9,7 @@ import {
 } from '@/lib/data/cached'
 import { todayInCuiaba, yearOf } from '@/lib/dates'
 import { rank, rankingYears } from '@/lib/ranking'
+import s from '../pagina.module.scss'
 
 export const metadata = { title: 'Placar | Desfiles Cosplay Cuiabá' }
 
@@ -35,21 +36,21 @@ async function Scoreboard({ searchParams }: Pick<PageProps<'/placar'>, 'searchPa
 
   return (
     <>
-      <nav aria-label="Ano" className="mb-6 flex flex-wrap gap-2">
-        {tabs.map(t => (
-          <Link
-            key={t.key}
-            href={`/placar?ano=${t.key}`}
-            aria-current={t.value === selected ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
-              t.value === selected
-                ? 'border-accent bg-accent text-white'
-                : 'border-line-strong bg-surface text-foreground hover:bg-accent-soft'
-            }`}
-          >
-            {t.label}
-          </Link>
-        ))}
+      <nav aria-label="Ano" className={s.abas}>
+        {tabs.map(t => {
+          const ativa = t.value === selected
+          return (
+            <Button
+              key={t.key}
+              variant="contorno"
+              href={`/placar?ano=${t.key}`}
+              aria-current={ativa ? 'page' : undefined}
+              className={ativa ? s.abaAtiva : undefined}
+            >
+              {t.label}
+            </Button>
+          )
+        })}
       </nav>
       <RankingTable
         rows={rows}
@@ -65,9 +66,9 @@ async function Scoreboard({ searchParams }: Pick<PageProps<'/placar'>, 'searchPa
 
 export default function ScoreboardPage(props: PageProps<'/placar'>) {
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-3xl font-bold text-foreground">Placar de bottons</h1>
-      <Suspense fallback={<p className="text-muted">Carregando...</p>}>
+    <div className={s.estreita}>
+      <h1 className={s.titulo}>Placar</h1>
+      <Suspense fallback={<p className={s.carregando}>Carregando...</p>}>
         <Scoreboard searchParams={props.searchParams} />
       </Suspense>
     </div>
