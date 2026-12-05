@@ -31,7 +31,9 @@ export function rank(
   const out: RankRow[] = []
   rows.forEach((r, i) => {
     const tied = i > 0 && rows[i - 1].count === r.count
-    out.push({ ...r, position: tied ? out[i - 1].position : i + 1 })
+    // empate divide a posição; o próximo vem logo depois, sem pular número (1, 2, 2, 3)
+    const position = i === 0 ? 1 : tied ? out[i - 1].position : out[i - 1].position + 1
+    out.push({ ...r, position })
   })
   return out
 }
@@ -41,4 +43,13 @@ export function rankingYears(events: Pick<EventRow, 'starts_at'>[], currentYear:
   const years = new Set(events.map(e => yearOf(e.starts_at)).filter(y => y <= currentYear))
   years.add(currentYear)
   return [...years].sort((a, b) => b - a)
+}
+
+export type PodiumStep = { position: number; rows: RankRow[] }
+
+/** Degraus do pódio (posições 1 a 3), só os que têm alguém. Empatados dividem o degrau. */
+export function podiumSteps(rows: RankRow[]): PodiumStep[] {
+  return [1, 2, 3]
+    .map(position => ({ position, rows: rows.filter(r => r.position === position) }))
+    .filter(step => step.rows.length > 0)
 }

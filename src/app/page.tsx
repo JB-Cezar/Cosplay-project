@@ -5,7 +5,7 @@ import { EventList } from '@/components/EventCard'
 import { EventInfoTriple } from '@/components/event/EventInfoTriple'
 import { HeroCarousel } from '@/components/home/HeroCarousel'
 import { Shortcuts } from '@/components/home/Shortcuts'
-import { RankingTable } from '@/components/RankingTable'
+import { Podium } from '@/components/Podium'
 import { Button } from '@/components/ui/Button'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import {
@@ -38,12 +38,12 @@ async function HomeContent() {
   const more = events.filter(e => isUpcoming(e, today) && e !== next).slice(0, 2) // já em ordem asc
   const past = events.filter(e => !isUpcoming(e, today)).reverse().slice(0, 4)
   const year = yearOf(today)
-  const top = rank(people, events, participations, year).slice(0, 10)
+  const ranking = rank(people, events, participations, year)
 
   return (
     <>
       <HeroCarousel event={heroEvent} slides={slides} />
-      <Shortcuts hasPhotos={recent.length > 0} />
+      <Shortcuts hasMoreEvents={more.length > 0} hasPhotos={recent.length > 0} />
 
       <section className={s.secao} aria-labelledby="proximo-desfile">
         <SectionTitle id="proximo-desfile">Próximo desfile</SectionTitle>
@@ -55,8 +55,8 @@ async function HomeContent() {
       </section>
 
       {more.length > 0 && (
-        <section className={s.secao} aria-labelledby="mais-eventos">
-          <SectionTitle id="mais-eventos">Mais eventos</SectionTitle>
+        <section className={`${s.secao} ${s.ancora}`} id="mais-eventos" aria-labelledby="mais-eventos-titulo">
+          <SectionTitle id="mais-eventos-titulo">Mais eventos</SectionTitle>
           <EventList events={more} empty="" showMapLink photos={byEvent} />
           <p className={s.acao}>
             <Button variant="contorno" href="/eventos">
@@ -94,9 +94,9 @@ async function HomeContent() {
         </section>
       )}
 
-      <section className={s.secao} aria-labelledby="placar">
-        <SectionTitle id="placar">Placar {year}</SectionTitle>
-        <RankingTable rows={top} empty="Ainda ninguém tem bottons neste ano" />
+      <section className={`${s.secao} ${s.ancora}`} id="podio" aria-labelledby="placar-titulo">
+        <SectionTitle id="placar-titulo">Placar {year}</SectionTitle>
+        <Podium rows={ranking} empty="Ainda ninguém tem bottons neste ano" />
         <p className={s.acao}>
           <Button variant="roxo" href="/placar">
             Ver placar completo

@@ -1,13 +1,10 @@
 import Link from 'next/link'
+import { shortcutItems } from '@/lib/shortcuts'
 import s from './Shortcuts.module.scss'
 
-/** Atalhos da home (ícone + rótulo). "Fotos" só aparece quando há fotos recentes. */
-export function Shortcuts({ hasPhotos }: { hasPhotos: boolean }) {
-  const items = [
-    { href: '/eventos', icon: '📅', label: 'Eventos' },
-    { href: '/placar', icon: '🏆', label: 'Placar' },
-    ...(hasPhotos ? [{ href: '#fotos-recentes', icon: '📸', label: 'Fotos' }] : []),
-  ]
+/** Atalhos da home (ícone + rótulo); levam às seções da própria página. */
+export function Shortcuts({ hasMoreEvents, hasPhotos }: { hasMoreEvents: boolean; hasPhotos: boolean }) {
+  const items = shortcutItems({ hasMoreEvents, hasPhotos })
   return (
     <nav aria-label="Atalhos" className={s.atalhos}>
       <ul className={s.lista}>

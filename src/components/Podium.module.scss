@@ -1,0 +1,129 @@
+@use '../styles/tokens' as *;
+@use '../styles/mixins' as *;
+
+.vazio {
+  text-align: center;
+  color: $cor-texto-suave;
+  font-weight: 700;
+}
+
+.srOnly {
+  @include so-leitor-de-tela;
+}
+
+// três colunas fixas: 2º à esquerda, 1º no meio, 3º à direita
+.podio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: $esp-2;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+
+  @include tablet {
+    gap: $esp-4;
+  }
+}
+
+.lugar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.primeiro {
+  grid-column: 2;
+  grid-row: 1;
+  --altura: 9rem;
+  --cor: #{$cor-ouro};
+}
+
+.segundo {
+  grid-column: 1;
+  grid-row: 1;
+  --altura: 6.5rem;
+  --cor: #{$cor-prata};
+}
+
+.terceiro {
+  grid-column: 3;
+  grid-row: 1;
+  --altura: 4.5rem;
+  --cor: #{$cor-bronze};
+}
+
+.nomes {
+  display: flex;
+  flex-direction: column;
+  gap: $esp-2;
+  margin: 0 0 $esp-2;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.pessoa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $alvo-toque;
+  color: $cor-texto;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  @include tablet {
+    font-size: 1.15rem;
+  }
+
+  &:hover {
+    color: $cor-ciano;
+    text-decoration: underline;
+  }
+
+  @include foco-visivel(2px);
+}
+
+.qtd {
+  padding: 0.1rem $esp-2;
+  border: 2px solid $cor-rosa;
+  border-radius: $raio;
+  color: $cor-rosa;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.degrau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: $esp-1;
+  height: var(--altura);
+  padding-top: $esp-3;
+  border: 2px solid var(--cor);
+  border-bottom: 0;
+  border-top-width: 6px;
+  border-radius: $raio $raio 0 0;
+  background: $cor-superficie;
+}
+
+.medalha {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.posicao {
+  font-family: $fonte-display;
+  font-size: 1.5rem;
+  color: var(--cor);
+}
