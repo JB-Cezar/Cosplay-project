@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { EventPhoto, EventRow, Participation, Person } from "@/lib/types";
 
 const EVENT_COLUMNS =
-  "id, slug, name, starts_at, start_time, venue_name, address, map_url, description, badge_image, cover_photo_id";
+  "id, slug, name, starts_at, start_time, venue_name, address, map_url, description, badge_image, cover_photo_id, cover_image";
 const PERSON_COLUMNS = "id, slug, display_name";
 
 // Cliente anônimo, sem cookies: mantém as páginas públicas cacheáveis.

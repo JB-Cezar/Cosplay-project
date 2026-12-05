@@ -13,7 +13,8 @@ import {
   getEventBySlugCached,
 } from '@/lib/data/cached'
 import { isUpcoming, todayInCuiaba } from '@/lib/dates'
-import { effectiveCover, photosByEvent, photoUrl } from '@/lib/photos'
+import { eventCover, photosByEvent, photoUrl } from '@/lib/photos'
+import { badgeUrl } from '@/lib/data/queries'
 import s from './page.module.scss'
 
 async function Attendees({ eventId, startsAt }: { eventId: string; startsAt: string }) {
@@ -55,20 +56,30 @@ export default async function EventPage({ params }: PageProps<'/eventos/[slug]'>
 
   const byEvent = photosByEvent(await getAllEventPhotosCached())
   const photos = byEvent.get(event.id) ?? []
-  const cover = effectiveCover(event, byEvent)
+  const cover = eventCover(event, byEvent)
 
   return (
     <article className={s.pagina}>
-      {cover && (
+      {cover?.kind === 'foto' && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={photoUrl(cover.path)}
+          src={photoUrl(cover.photo.path)}
           alt={`Foto do desfile ${event.name}`}
-          width={cover.width}
-          height={cover.height}
+          width={cover.photo.width}
+          height={cover.photo.height}
           fetchPriority="high"
           decoding="async"
           className={s.capa}
+        />
+      )}
+      {cover?.kind === 'imagem' && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={badgeUrl(cover.path) ?? ''}
+          alt={`Capa do evento ${event.name}`}
+          fetchPriority="high"
+          decoding="async"
+          className={`${s.capa} ${s.cartaz}`}
         />
       )}
       <header className={s.cabecalho}>

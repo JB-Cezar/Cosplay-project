@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { formatEventDate } from '@/lib/dates'
 import { mapLink } from '@/lib/maps'
-import { effectiveCover, photoUrl } from '@/lib/photos'
+import { badgeUrl } from '@/lib/data/queries'
+import { eventCover, photoUrl, type Cover } from '@/lib/photos'
 import type { EventPhoto, EventRow } from '@/lib/types'
 import { BadgeImage } from './BadgeImage'
 import { Button } from './ui/Button'
@@ -14,7 +15,7 @@ export function EventCard({
   showMapLink = false,
 }: {
   event: EventRow
-  cover?: EventPhoto | null
+  cover?: Cover | null
   showBadge?: boolean
   showMapLink?: boolean
 }) {
@@ -22,17 +23,20 @@ export function EventCard({
     <li className={s.item}>
       <Link href={`/eventos/${event.slug}`} className={s.card}>
         <span className={s.capa}>
-          {cover ? (
+          {cover?.kind === 'foto' ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={photoUrl(cover.thumb_path)}
+              src={photoUrl(cover.photo.thumb_path)}
               alt=""
-              width={cover.width}
-              height={cover.height}
+              width={cover.photo.width}
+              height={cover.photo.height}
               loading="lazy"
               decoding="async"
               className={s.foto}
             />
+          ) : cover?.kind === 'imagem' ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={badgeUrl(cover.path) ?? ''} alt="" loading="lazy" decoding="async" className={s.foto} />
           ) : (
             <span aria-hidden="true" className={s.semCapa}>
               🌸
@@ -83,7 +87,7 @@ export function EventList({
         <EventCard
           key={e.id}
           event={e}
-          cover={photos ? effectiveCover(e, photos) : null}
+          cover={eventCover(e, photos ?? new Map())}
           showBadge={showBadge}
           showMapLink={showMapLink}
         />

@@ -77,6 +77,16 @@
   }
 }
 
+.capaAtual {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  border: 2px solid $cor-borda-campo;
+  border-radius: $raio;
+  object-fit: contain;
+  background: $cor-superficie;
+}
+
 .bottonAtual {
   width: 6rem;
   height: 6rem;

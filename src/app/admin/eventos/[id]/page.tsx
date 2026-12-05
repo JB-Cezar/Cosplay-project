@@ -28,7 +28,7 @@ async function EditEvent({
     <>
       {aviso === "imagem" && (
         <p role="status" className={a.aviso}>
-          O evento foi salvo, mas sem a imagem do botton. Escolha a imagem de novo abaixo e toque em Salvar.
+          O evento foi salvo, mas sem a imagem (botton ou capa). Escolha a imagem de novo abaixo e toque em Salvar.
         </p>
       )}
       <Link
@@ -37,7 +37,7 @@ async function EditEvent({
       >
         Fotos do evento
       </Link>
-      <EventForm event={event} badgeSrc={badgeUrl(event.badge_image)} />
+      <EventForm event={event} badgeSrc={badgeUrl(event.badge_image)} coverSrc={badgeUrl(event.cover_image)} />
       <form action={deleteEvent.bind(null, event.id)} className={a.espacoAcima}>
         <ConfirmButton
           message="Excluir este evento? As presenças dele também serão apagadas."

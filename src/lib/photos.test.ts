@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { EventPhoto } from "./types";
 import {
   carouselPhotos,
-  effectiveCover,
+  eventCover,
   isValidPhotoPath,
   latestEventWithPhotos,
   nextIndex,
@@ -12,9 +12,9 @@ import {
   validatePhotoBatch,
 } from "./photos";
 
-const E = (id: string, starts_at: string, cover: string | null = null) => ({
+const E = (id: string, starts_at: string, cover: string | null = null, cover_image: string | null = null) => ({
   id, slug: id, name: id, starts_at, start_time: null, venue_name: "v", address: "a",
-  map_url: null, description: null, badge_image: null, cover_photo_id: cover,
+  map_url: null, description: null, badge_image: null, cover_photo_id: cover, cover_image,
 });
 const P = (id: string, event_id: string, created_at: string) => ({
   id, event_id, path: `${event_id}/${id}.webp`, thumb_path: `${event_id}/${id}-thumb.webp`,
@@ -51,12 +51,20 @@ describe("photosByEvent", () => {
   });
 });
 
-describe("effectiveCover", () => {
-  it("escolhe a capa ou cai para a mais antiga", () => {
-    expect(effectiveCover(E("e1", "2026-10-01"), by)!.id).toBe("p1");
-    expect(effectiveCover(E("e1", "2026-10-01", "p2"), by)!.id).toBe("p2");
-    expect(effectiveCover(E("e1", "2026-10-01", "gone"), by)!.id).toBe("p1");
-    expect(effectiveCover(E("e9", "2026-10-01"), by)).toBeNull();
+describe("eventCover", () => {
+  it("foto marcada como capa vence a imagem de capa", () => {
+    expect(eventCover(E("e1", "2026-10-01", "p2", "capa-e1.webp"), by)).toEqual({ kind: "foto", photo: by.get("e1")![1] });
+  });
+  it("imagem de capa vence a primeira foto quando nenhuma foto foi escolhida", () => {
+    expect(eventCover(E("e1", "2026-10-01", null, "capa-e1.webp"), by)).toEqual({ kind: "imagem", path: "capa-e1.webp" });
+    expect(eventCover(E("e1", "2026-10-01", "gone", "capa-e1.webp"), by)).toEqual({ kind: "imagem", path: "capa-e1.webp" });
+  });
+  it("evento futuro sem fotos usa a imagem de capa", () => {
+    expect(eventCover(E("e9", "2027-01-01", null, "capa-e9.webp"), by)).toEqual({ kind: "imagem", path: "capa-e9.webp" });
+  });
+  it("sem imagem de capa cai para a primeira foto; sem nada, null", () => {
+    expect(eventCover(E("e1", "2026-10-01"), by)).toEqual({ kind: "foto", photo: by.get("e1")![0] });
+    expect(eventCover(E("e9", "2026-10-01"), by)).toBeNull();
   });
 });
 

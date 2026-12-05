@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { saveEvent } from "@/lib/data/actions";
-import { BADGE_MAX_SIDE, fitWithin } from "@/lib/image";
+import { BADGE_MAX_SIDE, COVER_MAX_SIDE, fitWithin } from "@/lib/image";
 import type { EventRow } from "@/lib/types";
 import a from "@/components/admin/admin.module.scss";
 
@@ -15,11 +15,11 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Prom
 }
 
 /**
- * Reduz a foto no navegador (lado maior até 1024px) antes do envio, para que fotos de
+ * Reduz a foto no navegador (lado maior até `maxSide`) antes do envio, para que fotos de
  * celular caibam no limite. WebP quando o navegador sabe gerar; senão PNG ou JPEG.
  * Se não der para decodificar, devolve o arquivo original (o servidor valida de novo).
  */
-async function shrinkImage(file: File): Promise<File> {
+async function shrinkImage(file: File, maxSide: number, baseName: string): Promise<File> {
   if (file.type === "image/gif") return file; // preserva animação; o servidor checa o tamanho
   let bitmap: ImageBitmap;
   try {
@@ -28,7 +28,7 @@ async function shrinkImage(file: File): Promise<File> {
     return file;
   }
   try {
-    const { width, height } = fitWithin(bitmap.width, bitmap.height, BADGE_MAX_SIDE);
+    const { width, height } = fitWithin(bitmap.width, bitmap.height, maxSide);
     if (!width || !height) return file;
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -53,7 +53,7 @@ async function shrinkImage(file: File): Promise<File> {
     // Já era pequena e num formato aceito: mantém o original (evita perder qualidade à toa).
     if (fitsAlready && SERVER_TYPES.includes(file.type) && file.size <= blob.size) return file;
     const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
-    return new File([blob], `botton.${ext}`, { type: blob.type });
+    return new File([blob], `${baseName}.${ext}`, { type: blob.type });
   } finally {
     bitmap.close();
   }
@@ -69,12 +69,20 @@ type Values = {
   description: string;
 };
 
+// Campos de imagem do formulário: botton e capa (cartaz do evento).
+const IMAGE_FIELDS = [
+  { name: "badge", maxSide: BADGE_MAX_SIDE, baseName: "botton" },
+  { name: "cover", maxSide: COVER_MAX_SIDE, baseName: "capa" },
+] as const;
+
 export function EventForm({
   event,
   badgeSrc,
+  coverSrc,
 }: {
   event?: EventRow;
   badgeSrc?: string | null;
+  coverSrc?: string | null;
 }) {
   // Campos controlados + envio sem <form action>: o React não limpa o formulário
   // depois de um erro do servidor, então nada do que foi digitado se perde.
@@ -112,20 +120,21 @@ export function EventForm({
     if (busy) return;
     setLocalError(null);
     const formData = new FormData(e.currentTarget);
-    const file = formData.get("badge");
-    if (file instanceof File && file.size > 0) {
+    for (const field of IMAGE_FIELDS) {
+      const file = formData.get(field.name);
+      if (!(file instanceof File) || file.size === 0) continue;
       if (!file.type.startsWith("image/")) {
         setLocalError("O arquivo deve ser uma imagem");
         return;
       }
       setPreparing(true);
       try {
-        const small = await shrinkImage(file);
+        const small = await shrinkImage(file, field.maxSide, field.baseName);
         if (small.size > MAX_IMAGE_BYTES) {
           setLocalError("A imagem deve ter no máximo 2 MB");
           return;
         }
-        formData.set("badge", small, small.name);
+        formData.set(field.name, small, small.name);
       } finally {
         setPreparing(false);
       }
@@ -189,6 +198,31 @@ export function EventForm({
             ? "Escolha outra imagem para substituir a atual. Fotos grandes são reduzidas automaticamente."
             : "Pode usar foto do celular: ela é reduzida automaticamente."}
         </p>
+      </div>
+      <div className={a.pilhaPequena}>
+        <label htmlFor="cover" className={a.forte}>Imagem de capa</label>
+        {coverSrc && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={coverSrc} alt="Capa atual" className={a.capaAtual} />
+        )}
+        <input
+          id="cover"
+          name="cover"
+          type="file"
+          accept="image/*"
+          onChange={() => setLocalError(null)}
+          className={a.arquivo}
+        />
+        <p className={a.suave}>
+          Cartaz ou panfleto do evento. Aparece no cartão e no topo da página do evento, mesmo antes
+          da data. Se depois você marcar uma foto do desfile como capa, ela aparece no lugar.
+        </p>
+        {coverSrc && (
+          <label className={a.marcar}>
+            <input type="checkbox" name="remove_cover" className={a.caixa} />
+            Remover imagem de capa
+          </label>
+        )}
       </div>
       {error && (
         <p role="alert" className={a.erro}>

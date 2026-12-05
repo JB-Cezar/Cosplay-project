@@ -50,6 +50,25 @@ function refreshPublic() {
   revalidatePath("/", "layout");
 }
 
+// Imagens do evento guardadas no bucket público `badges`: o botton e a capa (cartaz).
+const EVENT_IMAGES = [
+  { field: "badge", column: "badge_image", prefix: "", label: "do botton" },
+  { field: "cover", column: "cover_image", prefix: "capa-", label: "de capa" },
+] as const;
+
+type ImageSlot = (typeof EVENT_IMAGES)[number];
+
+/** Arquivo enviado no campo, já validado; null se o campo veio vazio. */
+function readImage(formData: FormData, field: string): { file: File; ext: string } | null | { error: string } {
+  const file = formData.get(field);
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!file.type.startsWith("image/")) return { error: "O arquivo deve ser uma imagem" };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "A imagem deve ter no máximo 2 MB" };
+  const ext = IMAGE_EXT[file.type];
+  if (!ext) return { error: "Formato de imagem não suportado (use PNG, JPG, WebP ou GIF)" };
+  return { file, ext };
+}
+
 export async function saveEvent(formData: FormData): Promise<{ error?: string }> {
   await requireAdmin();
 
@@ -60,31 +79,30 @@ export async function saveEvent(formData: FormData): Promise<{ error?: string }>
   const idRaw = formData.get("id");
   const id = typeof idRaw === "string" && idRaw ? idRaw : null;
 
-  const file = formData.get("badge");
-  const image = file instanceof File && file.size > 0 ? file : null;
-  let ext = "";
-  if (image) {
-    if (!image.type.startsWith("image/")) return { error: "O arquivo deve ser uma imagem" };
-    if (image.size > MAX_IMAGE_BYTES) return { error: "A imagem deve ter no máximo 2 MB" };
-    ext = IMAGE_EXT[image.type];
-    if (!ext) return { error: "Formato de imagem não suportado (use PNG, JPG, WebP ou GIF)" };
+  const images: { slot: ImageSlot; file: File; ext: string }[] = [];
+  for (const slot of EVENT_IMAGES) {
+    const read = readImage(formData, slot.field);
+    if (read && "error" in read) return { error: read.error };
+    if (read) images.push({ slot, ...read });
   }
+  const removeCover = formData.get("remove_cover") === "on" && !images.some((i) => i.slot.field === "cover");
 
   const supabase = await createServerSupabase();
 
   let eventId: string;
-  let oldImage: string | null = null;
+  const oldImages: Record<string, string | null> = {};
 
   if (id) {
     const { data: existing, error } = await supabase
       .from("events")
-      .select("id, badge_image")
+      .select("id, badge_image, cover_image")
       .eq("id", id)
       .maybeSingle();
     if (error) return { error: "Não foi possível salvar o evento. Tente novamente." };
     if (!existing) return { error: "Evento não encontrado" };
     eventId = existing.id;
-    oldImage = existing.badge_image;
+    oldImages.badge_image = existing.badge_image;
+    oldImages.cover_image = existing.cover_image;
   } else {
     const { data: rows, error } = await supabase.from("events").select("slug");
     if (error) return { error: "Não foi possível salvar o evento. Tente novamente." };
@@ -107,28 +125,31 @@ export async function saveEvent(formData: FormData): Promise<{ error?: string }>
   const savedWithoutImage = `/admin/eventos/${eventId}?aviso=imagem`;
 
   const update: Record<string, unknown> = id ? { ...data } : {};
-  let newPath: string | null = null;
-  if (image) {
-    newPath = `${eventId}-${Date.now()}.${ext}`;
+  const uploaded: string[] = [];
+  for (const { slot, file, ext } of images) {
+    const path = `${slot.prefix}${eventId}-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from("badges")
-      .upload(newPath, image, { contentType: image.type });
+      .upload(path, file, { contentType: file.type });
     if (uploadError) {
       console.error("saveEvent: upload failed", uploadError);
+      if (uploaded.length) await supabase.storage.from("badges").remove(uploaded);
       if (!id) {
         refreshPublic();
         redirect(savedWithoutImage);
       }
-      return { error: "Não foi possível enviar a imagem. Os outros dados não foram salvos." };
+      return { error: `Não foi possível enviar a imagem ${slot.label}. Os outros dados não foram salvos.` };
     }
-    update.badge_image = newPath;
+    uploaded.push(path);
+    update[slot.column] = path;
   }
+  if (removeCover) update.cover_image = null;
 
   if (Object.keys(update).length > 0) {
     const { error: updateError } = await supabase.from("events").update(update).eq("id", eventId);
     if (updateError) {
       console.error("saveEvent: update failed", updateError);
-      if (newPath) await supabase.storage.from("badges").remove([newPath]);
+      if (uploaded.length) await supabase.storage.from("badges").remove(uploaded);
       if (!id) {
         refreshPublic();
         redirect(savedWithoutImage);
@@ -137,9 +158,13 @@ export async function saveEvent(formData: FormData): Promise<{ error?: string }>
     }
   }
 
-  if (newPath && oldImage) {
-    const { error: removeError } = await supabase.storage.from("badges").remove([oldImage]);
-    if (removeError) console.error("saveEvent: could not remove old badge", removeError);
+  // Apaga do armazenamento as imagens que foram trocadas ou removidas.
+  const replaced = EVENT_IMAGES.filter((slot) => slot.column in update)
+    .map((slot) => oldImages[slot.column])
+    .filter((p): p is string => !!p);
+  if (replaced.length) {
+    const { error: removeError } = await supabase.storage.from("badges").remove(replaced);
+    if (removeError) console.error("saveEvent: could not remove old images", removeError);
   }
 
   refreshPublic();
@@ -153,7 +178,7 @@ export async function deleteEvent(id: string): Promise<void> {
 
   const { data: existing } = await supabase
     .from("events")
-    .select("badge_image")
+    .select("badge_image, cover_image")
     .eq("id", id)
     .maybeSingle();
 
@@ -173,11 +198,10 @@ export async function deleteEvent(id: string): Promise<void> {
     throw new Error("Não foi possível excluir o evento");
   }
 
-  if (existing?.badge_image) {
-    const { error: removeError } = await supabase.storage
-      .from("badges")
-      .remove([existing.badge_image]);
-    if (removeError) console.error("deleteEvent: could not remove badge", removeError);
+  const eventImages = [existing?.badge_image, existing?.cover_image].filter((p): p is string => !!p);
+  if (eventImages.length > 0) {
+    const { error: removeError } = await supabase.storage.from("badges").remove(eventImages);
+    if (removeError) console.error("deleteEvent: could not remove images", removeError);
   }
 
   const photoPaths = (photoRows ?? []).flatMap((r: { path: string; thumb_path: string }) => [

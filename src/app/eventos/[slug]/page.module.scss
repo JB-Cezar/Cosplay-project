@@ -22,6 +22,11 @@
   }
 }
 
+// cartaz/panfleto: mostra inteiro (tem texto), sem cortar
+.cartaz {
+  object-fit: contain;
+}
+
 .cabecalho {
   display: flex;
   align-items: center;

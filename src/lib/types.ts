@@ -10,6 +10,7 @@ export interface EventRow {
   description: string | null
   badge_image: string | null
   cover_photo_id: string | null
+  cover_image: string | null
 }
 
 export interface Person {

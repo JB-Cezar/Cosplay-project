@@ -18,17 +18,21 @@ export function photosByEvent(photos: EventPhoto[]): Map<string, EventPhoto[]> {
   return map;
 }
 
-/** Capa escolhida, senão a foto mais antiga, senão null. */
-export function effectiveCover(
-  event: Pick<EventRow, "id" | "cover_photo_id">,
+export type Cover = { kind: "foto"; photo: EventPhoto } | { kind: "imagem"; path: string };
+
+/**
+ * Capa que aparece no site: foto marcada "Usar como capa" > imagem de capa (cartaz)
+ * > primeira foto do desfile > null (flor).
+ */
+export function eventCover(
+  event: Pick<EventRow, "id" | "cover_photo_id" | "cover_image">,
   byEvent: Map<string, EventPhoto[]>,
-): EventPhoto | null {
+): Cover | null {
   const list = byEvent.get(event.id) ?? [];
-  if (event.cover_photo_id) {
-    const chosen = list.find((p) => p.id === event.cover_photo_id);
-    if (chosen) return chosen;
-  }
-  return list[0] ?? null;
+  const chosen = event.cover_photo_id ? list.find((p) => p.id === event.cover_photo_id) : undefined;
+  if (chosen) return { kind: "foto", photo: chosen };
+  if (event.cover_image) return { kind: "imagem", path: event.cover_image };
+  return list[0] ? { kind: "foto", photo: list[0] } : null;
 }
 
 /** Fotos de eventos já ocorridos (starts_at <= today), por data do evento desc e depois created_at desc. */

@@ -1,6 +1,9 @@
 /** Lado maior (px) das imagens de botton depois de redimensionadas no navegador. */
 export const BADGE_MAX_SIDE = 1024
 
+/** Lado maior (px) da imagem de capa do evento (cartaz). */
+export const COVER_MAX_SIDE = 1600
+
 /**
  * Tamanho que cabe dentro de um quadrado `max`×`max`, mantendo a proporção.
  * Nunca amplia: se já cabe, devolve o tamanho original. Resultado sempre ≥ 1px.

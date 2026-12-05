@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/data/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { canRecordAttendance, todayInCuiaba } from "@/lib/dates";
-import { effectiveCover, photosByEvent } from "@/lib/photos";
+import { eventCover, photosByEvent } from "@/lib/photos";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { AdminPhotoGrid } from "@/components/AdminPhotoGrid";
 import type { EventPhoto, EventRow } from "@/lib/types";
@@ -29,7 +29,7 @@ async function EventPhotos({ params }: Pick<PageProps<"/admin/eventos/[id]/fotos
   if (error) return <p role="alert" className={a.erro}>Não foi possível carregar as fotos.</p>;
   const photos = (rows ?? []) as EventPhoto[];
   const byEvent = photosByEvent(photos);
-  const cover = effectiveCover(event, byEvent);
+  const cover = eventCover(event, byEvent);
   const canUpload = canRecordAttendance(event, todayInCuiaba());
   return (
     <>
@@ -46,7 +46,7 @@ async function EventPhotos({ params }: Pick<PageProps<"/admin/eventos/[id]/fotos
           </p>
         )}
       </div>
-      <AdminPhotoGrid eventId={event.id} eventName={event.name} photos={photos} coverId={cover?.id ?? null} />
+      <AdminPhotoGrid eventId={event.id} eventName={event.name} photos={photos} coverId={cover?.kind === "foto" ? cover.photo.id : null} />
       <Link
         href={`/admin/eventos/${event.id}`}
         className={a.voltar}
