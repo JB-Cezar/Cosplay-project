@@ -9,7 +9,7 @@ export function SiteFooter() {
         <p className={s.nome}>
           Desfiles Cosplay Cuiabá <span aria-hidden="true">✨</span>
         </p>
-        <p className={s.texto}>Feito pela comunidade cosplay de Cuiabá</p>
+        <p className={s.texto}>Feito para a comunidade cosplay de Cuiabá</p>
         <Link href="/admin" className={s.admin}>
           Área das organizadoras
         </Link>
